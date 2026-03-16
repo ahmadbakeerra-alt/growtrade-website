@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowTrade — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#C9A84C;--gold-l:#E8C97A;--gold-d:#8a6e2f;--bg:#080A0E;--bg2:#0D1017;--bg3:#121620;--bg4:#181D27;--border:rgba(201,168,76,.15);--text:#E8E6E0;--muted:#6B7280;--green:#22c55e;--red:#ef4444;--blue:#3b82f6;--orange:#f97316}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;display:flex;overflow:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;font-weight:700}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--gold-d)}
+
+/* SIDEBAR */
+.sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sb-logo{padding:1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.6rem}
+.sb-logo-text{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--gold)}
+.sb-logo-text span{color:var(--text)}
+.admin-badge{font-size:.58rem;background:var(--red);color:#fff;padding:.15rem .45rem;letter-spacing:.06em;text-transform:uppercase;font-family:'Syne',sans-serif;font-weight:700;margin-left:.3rem}
+.sb-nav{flex:1;padding:.6rem 0}
+.sb-section{font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:.5rem 1rem .2rem}
+.sb-item{display:flex;align-items:center;gap:.7rem;padding:.65rem 1rem;color:var(--muted);cursor:pointer;transition:all .2s;font-size:.82rem;border-left:2px solid transparent}
+.sb-item:hover{color:var(--text);background:rgba(201,168,76,.04)}
+.sb-item.act{color:var(--gold);background:rgba(201,168,76,.07);border-left-color:var(--gold)}
+.sb-badge{margin-left:auto;background:var(--red);color:#fff;font-size:.6rem;padding:.1rem .4rem;font-family:'Syne',sans-serif;font-weight:800;border-radius:99px;min-width:18px;text-align:center}
+.sb-bottom{padding:.9rem;border-top:1px solid var(--border)}
+.logout-btn{width:100%;padding:.6rem;background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'Syne',sans-serif;font-weight:600;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.logout-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:rgba(8,10,14,.95);border-bottom:1px solid var(--border);padding:.85rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.page-title{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700}
+.tb-info{display:flex;align-items:center;gap:.8rem;font-size:.75rem;color:var(--muted)}
+.live-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 1.5s infinite}
+.content{flex:1;overflow-y:auto;padding:1.5rem}
+.page{display:none}.page.act{display:block}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;margin-bottom:1.5rem}
+.sc{background:var(--bg3);border:1px solid var(--border);padding:1.2rem}
+.sc-l{font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
+.sc-v{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800}
+.sc-v.gold{color:var(--gold)}.sc-v.green{color:var(--green)}.sc-v.red{color:var(--red)}.sc-v.blue{color:var(--blue)}
+.sc-s{font-size:.68rem;color:var(--muted);margin-top:.2rem}
+
+/* TABLE */
+.table-wrap{background:var(--bg3);border:1px solid var(--border);overflow-x:auto}
+.table-header{padding:1rem 1.2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:.8rem}
+.table-title{font-family:'Syne',sans-serif;font-size:.92rem}
+.table-actions{display:flex;gap:.5rem}
+.search-input{padding:.48rem .9rem;background:var(--bg4);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;outline:none;width:200px;transition:border-color .2s}
+.search-input:focus{border-color:var(--gold)}
+.search-input::placeholder{color:var(--muted)}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th{text-align:left;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:.7rem 1rem;border-bottom:1px solid var(--border);font-weight:500;background:var(--bg3)}
+td{padding:.8rem 1rem;border-bottom:1px solid rgba(255,255,255,.04);font-size:.82rem;background:var(--bg3)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.015)}
+.badge{display:inline-block;padding:.18rem .55rem;font-size:.6rem;letter-spacing:.05em;text-transform:uppercase;font-family:'Syne',sans-serif;font-weight:700}
+.b-confirmed{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.b-pending{background:rgba(201,168,76,.1);color:var(--gold);border:1px solid rgba(201,168,76,.2)}
+.b-failed{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.b-vip{background:rgba(99,102,241,.1);color:#818cf8;border:1px solid rgba(99,102,241,.25)}
+.b-free{background:rgba(107,114,128,.1);color:var(--muted);border:1px solid rgba(107,114,128,.2)}
+.action-btn{padding:.3rem .65rem;font-size:.65rem;font-family:'Syne',sans-serif;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:all .2s;border:none}
+.ab-confirm{background:var(--green);color:#000}.ab-confirm:hover{filter:brightness(1.1)}
+.ab-reject{background:var(--red);color:#fff}.ab-reject:hover{filter:brightness(1.1)}
+.ab-access{background:var(--gold);color:#000}.ab-access:hover{background:var(--gold-l)}
+.ab-revoke{background:transparent;color:var(--red);border:1px solid rgba(239,68,68,.3)}.ab-revoke:hover{background:rgba(239,68,68,.1)}
+.ab-view{background:var(--bg4);color:var(--muted);border:1px solid var(--border)}.ab-view:hover{color:var(--text);border-color:var(--muted)}
+
+/* PAYMENT FORM */
+.add-payment-form{background:var(--bg3);border:1px solid var(--border);padding:1.5rem;margin-bottom:1.5rem}
+.apf-title{font-family:'Syne',sans-serif;font-size:.95rem;margin-bottom:1.1rem}
+.apf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem;margin-bottom:.9rem}
+.apf-input,.apf-select{width:100%;padding:.72rem 1rem;background:var(--bg4);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;transition:border-color .2s}
+.apf-input:focus,.apf-select:focus{border-color:var(--gold)}
+.apf-input::placeholder{color:var(--muted)}
+.apf-select option{background:var(--bg3)}
+.apf-btn{padding:.75rem 1.6rem;background:var(--gold);color:#000;border:none;font-family:'Syne',sans-serif;font-weight:700;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.apf-btn:hover{background:var(--gold-l)}
+
+/* MODAL */
+.modal-ov{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-ov.open{display:flex}
+.modal-box{background:var(--bg3);border:1px solid var(--border);width:100%;max-width:480px;padding:2rem;position:relative;animation:fadeUp .3s ease}
+.modal-close{position:absolute;top:.8rem;right:1rem;background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer}
+.modal-close:hover{color:var(--text)}
+.modal-title{font-family:'Syne',sans-serif;font-size:1.1rem;margin-bottom:1.2rem}
+.user-detail-row{display:flex;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.84rem}
+.udr-key{color:var(--muted)}
+.udr-val{color:var(--text);font-weight:500}
+
+/* ACTIVITY LOG */
+.activity-log{background:var(--bg3);border:1px solid var(--border)}
+.al-item{display:flex;align-items:flex-start;gap:.8rem;padding:.9rem 1.1rem;border-bottom:1px solid rgba(255,255,255,.04)}
+.al-item:last-child{border-bottom:none}
+.al-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:.35rem}
+.al-green{background:var(--green)}.al-gold{background:var(--gold)}.al-red{background:var(--red)}.al-blue{background:var(--blue)}
+.al-text{flex:1;font-size:.82rem;color:var(--text)}
+.al-time{font-size:.7rem;color:var(--muted);flex-shrink:0}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9000;background:var(--bg3);border:1px solid var(--gold);padding:.72rem 1.35rem;font-size:.82rem;color:var(--gold);display:none;animation:fadeUp .3s ease;max-width:320px}
+.toast.show{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-logo">
+    <svg width="26" height="26" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" fill="#0D1017"/><rect x="4" y="21" width="5" height="10" fill="#C9A84C" opacity=".45"/><rect x="11" y="16" width="5" height="15" fill="#C9A84C" opacity=".65"/><rect x="18" y="10" width="5" height="21" fill="#C9A84C" opacity=".9"/><rect x="25" y="5" width="5" height="26" fill="#E8C97A"/><polyline points="6,19 13,14 20,8 27,3" stroke="#C9A84C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="sb-logo-text">Grow<span>Trade</span></span>
+    <span class="admin-badge">Admin</span>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Dashboard</div>
+    <div class="sb-item act" onclick="goTo('overview',this)">📊 Overview</div>
+    <div class="sb-item" onclick="goTo('payments',this)">💳 Payments <span class="sb-badge" id="pending-count">0</span></div>
+    <div class="sb-section">Manage</div>
+    <div class="sb-item" onclick="goTo('users',this)">👥 Users</div>
+    <div class="sb-item" onclick="goTo('access',this)">🔑 Course Access</div>
+    <div class="sb-item" onclick="goTo('propaccs',this)">💰 Prop Accounts</div>
+    <div class="sb-section">Other</div>
+    <div class="sb-item" onclick="goTo('activity',this)">📋 Activity Log</div>
+    <div class="sb-item" onclick="window.open('index.html')">🌐 View Website</div>
+  </nav>
+  <div class="sb-bottom">
+    <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">Overview</div>
+    <div class="tb-info">
+      <div class="live-dot"></div>
+      <span>Admin Panel</span>
+      <span id="tb-date"></span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- OVERVIEW -->
+    <div class="page act" id="page-overview">
+      <div class="stats-grid" id="stats-grid"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem" class="overview-grid">
+        <div class="table-wrap">
+          <div class="table-header"><div class="table-title">Pending Payments</div></div>
+          <div id="pending-quick"></div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header"><div class="table-title">Recent Registrations</div></div>
+          <div id="recent-users"></div>
+        </div>
+      </div>
+      <div class="activity-log" id="activity-log"></div>
+    </div>
+
+    <!-- PAYMENTS -->
+    <div class="page" id="page-payments">
+      <div class="add-payment-form">
+        <div class="apf-title">Manually Add / Confirm Payment</div>
+        <div class="apf-grid">
+          <input class="apf-input" id="ap-email" placeholder="Customer email" type="email">
+          <select class="apf-select" id="ap-product">
+            <option>VIP Signals — $100/month</option>
+            <option>Starter Course — $500</option>
+            <option>VIP Course — $1,000</option>
+            <option>Full System — $1,500</option>
+            <option>100K Prop Account — $279</option>
+            <option>200K Prop Account — $499</option>
+            <option>300K Prop Account — $799</option>
+          </select>
+          <select class="apf-select" id="ap-crypto">
+            <option>USDT</option><option>BTC</option><option>ETH</option>
+          </select>
+          <input class="apf-input" id="ap-amount" placeholder="Amount (e.g. 499)">
+          <input class="apf-input" id="ap-tx" placeholder="TX Hash (optional)">
+        </div>
+        <button class="apf-btn" onclick="addPayment()">Confirm Payment & Grant Access →</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-title">All Payments</div>
+          <div class="table-actions">
+            <input class="search-input" id="pay-search" placeholder="Search email, product..." oninput="renderPayments()">
+          </div>
+        </div>
+        <table><thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Amount</th><th>Crypto</th><th>TX Hash</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="payments-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="page" id="page-users">
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-title">All Registered Users</div>
+          <div class="table-actions">
+            <input class="search-input" id="user-search" placeholder="Search name, email..." oninput="renderUsers()">
+          </div>
+        </div>
+        <table><thead><tr><th>Name</th><th>Email</th><th>Country</th><th>Plan</th><th>Joined</th><th>Purchases</th><th>Actions</th></tr></thead>
+        <tbody id="users-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ACCESS -->
+    <div class="page" id="page-access">
+      <div class="add-payment-form">
+        <div class="apf-title">Grant Course Access Manually</div>
+        <div class="apf-grid">
+          <input class="apf-input" id="ga-email" placeholder="Customer email">
+          <select class="apf-select" id="ga-course">
+            <option value="starter">Starter Course</option>
+            <option value="vip">VIP Course</option>
+            <option value="full">Full System</option>
+            <option value="signals">VIP Signals</option>
+            <option value="prop100k">100K Prop Account</option>
+            <option value="prop200k">200K Prop Account</option>
+            <option value="prop300k">300K Prop Account</option>
+          </select>
+        </div>
+        <button class="apf-btn" onclick="grantAccess()">Grant Access →</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">Access Overview</div></div>
+        <table><thead><tr><th>Email</th><th>Product</th><th>Status</th><th>Granted</th><th>Actions</th></tr></thead>
+        <tbody id="access-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- PROP ACCOUNTS -->
+    <div class="page" id="page-propaccs">
+      <div class="add-payment-form">
+        <div class="apf-title">Assign Prop Account to Customer</div>
+        <div class="apf-grid">
+          <input class="apf-input" id="pa-email" placeholder="Customer email">
+          <select class="apf-select" id="pa-size">
+            <option>100K</option><option>200K</option><option>300K</option>
+          </select>
+          <input class="apf-input" id="pa-id" placeholder="TL Account ID (e.g. TL-GT-200K-4821)">
+          <input class="apf-input" id="pa-login" placeholder="MT5 Login">
+          <input class="apf-input" id="pa-pass" placeholder="MT5 Password">
+          <input class="apf-input" id="pa-server" placeholder="Server (e.g. TradesLaunch-Live)">
+        </div>
+        <button class="apf-btn" onclick="assignPropAcc()">Assign Account →</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">All Prop Accounts</div></div>
+        <table><thead><tr><th>Customer</th><th>Account Size</th><th>Account ID</th><th>MT5 Login</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="prop-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div class="page" id="page-activity">
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">Full Activity Log</div>
+        <button class="apf-btn" onclick="clearLog()" style="padding:.45rem .9rem;font-size:.72rem">Clear Log</button></div>
+        <div id="full-log"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- USER DETAIL MODAL -->
+<div class="modal-ov" id="user-modal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('user-modal').classList.remove('open')">✕</button>
+    <div class="modal-title">User Details</div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DB={
+  getUsers:()=>JSON.parse(localStorage.getItem('gt_users')||'[]'),
+  saveUsers:(v)=>localStorage.setItem('gt_users',JSON.stringify(v)),
+  getPayments:()=>JSON.parse(localStorage.getItem('gt_payments')||'[]'),
+  savePayments:(v)=>localStorage.setItem('gt_payments',JSON.stringify(v)),
+  getSession:()=>JSON.parse(localStorage.getItem('gt_session')||'null'),
+  clearSession:()=>localStorage.removeItem('gt_session'),
+  getLogs:()=>JSON.parse(localStorage.getItem('gt_logs')||'[]'),
+  saveLogs:(v)=>localStorage.setItem('gt_logs',JSON.stringify(v)),
+  getPropAccs:()=>JSON.parse(localStorage.getItem('gt_prop_accs')||'[]'),
+  savePropAccs:(v)=>localStorage.setItem('gt_prop_accs',JSON.stringify(v)),
+};
+
+// ── AUTH CHECK ──
+window.addEventListener('load',()=>{
+  const s=DB.getSession();
+  if(!s||!s.isAdmin){window.location.href='auth.html';return;}
+  document.getElementById('tb-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  renderAll();
+  setInterval(renderAll, 15000);
+});
+
+function doLogout(){DB.clearSession();window.location.href='auth.html';}
+
+function goTo(page,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('act'));
+  document.getElementById('page-'+page).classList.add('act');
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('act'));
+  if(el)el.classList.add('act');
+  const titles={overview:'Overview',payments:'Payments',users:'Users',access:'Course Access',propaccs:'Prop Accounts',activity:'Activity Log'};
+  document.getElementById('page-title').textContent=titles[page]||page;
+  renderAll();
+}
+
+function renderAll(){
+  renderStats();
+  renderPayments();
+  renderUsers();
+  renderAccess();
+  renderPropAccs();
+  renderActivity();
+  renderPendingQuick();
+  renderRecentUsers();
+  updatePendingCount();
+}
+
+function renderStats(){
+  const payments=DB.getPayments();
+  const users=DB.getUsers();
+  const confirmed=payments.filter(p=>p.status==='confirmed');
+  const pending=payments.filter(p=>p.status==='pending');
+  const revenue=confirmed.reduce((s,p)=>s+(parseFloat(p.amount)||0),0);
+  const grid=document.getElementById('stats-grid');
+  if(!grid)return;
+  grid.innerHTML=`
+    <div class="sc"><div class="sc-l">Total Revenue</div><div class="sc-v gold">$${revenue.toLocaleString()}</div><div class="sc-s">Confirmed payments</div></div>
+    <div class="sc"><div class="sc-l">Registered Users</div><div class="sc-v blue">${users.length}</div><div class="sc-s">All time</div></div>
+    <div class="sc"><div class="sc-l">Pending Payments</div><div class="sc-v red">${pending.length}</div><div class="sc-s">Needs confirmation</div></div>
+    <div class="sc"><div class="sc-l">Active Subscriptions</div><div class="sc-v green">${confirmed.filter(p=>p.product.toLowerCase().includes('signal')).length}</div><div class="sc-s">VIP Signals</div></div>
+    <div class="sc"><div class="sc-l">Courses Sold</div><div class="sc-v">${confirmed.filter(p=>p.product.toLowerCase().includes('course')||p.product.toLowerCase().includes('system')||p.product.toLowerCase().includes('plan')).length}</div><div class="sc-s">All tiers</div></div>
+    <div class="sc"><div class="sc-l">Prop Accounts</div><div class="sc-v">${DB.getPropAccs().length}</div><div class="sc-s">Assigned</div></div>`;
+}
+
+function renderPayments(){
+  const payments=DB.getPayments();
+  const q=(document.getElementById('pay-search')||{}).value?.toLowerCase()||'';
+  const filtered=payments.filter(p=>!q||p.email?.includes(q)||p.product?.toLowerCase().includes(q));
+  const tbody=document.getElementById('payments-tbody');
+  if(!tbody)return;
+  tbody.innerHTML=filtered.length?filtered.slice().reverse().map(p=>`
+    <tr>
+      <td>${new Date(p.date).toLocaleDateString('en-GB')}</td>
+      <td style="font-weight:500">${p.email}</td>
+      <td>${p.product}</td>
+      <td style="color:var(--gold);font-family:'Syne',sans-serif;font-weight:700">$${p.amount}</td>
+      <td>${p.crypto||'—'}</td>
+      <td style="font-family:monospace;font-size:.7rem;color:var(--muted)">${p.txHash?p.txHash.substring(0,12)+'…':'Manual'}</td>
+      <td><span class="badge b-${p.status==='confirmed'?'confirmed':p.status==='pending'?'pending':'failed'}">${p.status}</span></td>
+      <td style="display:flex;gap:.4rem;flex-wrap:wrap">
+        ${p.status==='pending'?`<button class="action-btn ab-confirm" onclick="confirmPayment('${p.id}')">Confirm</button><button class="action-btn ab-reject" onclick="rejectPayment('${p.id}')">Reject</button>`:''}
+        ${p.status==='confirmed'?`<span style="font-size:.7rem;color:var(--green)">✓ Done</span>`:''}
+      </td>
+    </tr>`).join('')
+    :`<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2rem">No payments yet</td></tr>`;
+}
+
+function renderUsers(){
+  const users=DB.getUsers();
+  const q=(document.getElementById('user-search')||{}).value?.toLowerCase()||'';
+  const filtered=users.filter(u=>!q||u.name?.toLowerCase().includes(q)||u.email?.includes(q));
+  const tbody=document.getElementById('users-tbody');
+  if(!tbody)return;
+  const payments=DB.getPayments();
+  tbody.innerHTML=filtered.length?filtered.slice().reverse().map(u=>{
+    const userPays=payments.filter(p=>p.email===u.email&&p.status==='confirmed').length;
+    return`<tr>
+      <td style="font-weight:500">${u.name}</td>
+      <td style="font-size:.78rem">${u.email}</td>
+      <td>${u.country||'—'}</td>
+      <td><span class="badge ${userPays>0?'b-vip':'b-free'}">${userPays>0?'Paid':'Free'}</span></td>
+      <td style="font-size:.75rem;color:var(--muted)">${u.joinedAt?new Date(u.joinedAt).toLocaleDateString('en-GB'):'—'}</td>
+      <td style="color:var(--gold);font-family:'Syne',sans-serif;font-weight:700">${userPays}</td>
+      <td><button class="action-btn ab-view" onclick="viewUser('${u.email}')">View</button></td>
+    </tr>`;}).join('')
+    :`<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">No users registered yet</td></tr>`;
+}
+
+function renderAccess(){
+  const payments=DB.getPayments().filter(p=>p.status==='confirmed');
+  const tbody=document.getElementById('access-tbody');
+  if(!tbody)return;
+  tbody.innerHTML=payments.length?payments.slice().reverse().map(p=>`
+    <tr>
+      <td style="font-size:.8rem">${p.email}</td>
+      <td>${p.product}</td>
+      <td><span class="badge b-confirmed">Active</span></td>
+      <td style="font-size:.75rem;color:var(--muted)">${new Date(p.date).toLocaleDateString('en-GB')}</td>
+      <td><button class="action-btn ab-revoke" onclick="revokeAccess('${p.id}')">Revoke</button></td>
+    </tr>`).join('')
+    :`<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem">No confirmed payments</td></tr>`;
+}
+
+function renderPropAccs(){
+  const accs=DB.getPropAccs();
+  const tbody=document.getElementById('prop-tbody');
+  if(!tbody)return;
+  tbody.innerHTML=accs.length?accs.slice().reverse().map(a=>`
+    <tr>
+      <td style="font-size:.8rem">${a.email}</td>
+      <td style="color:var(--blue);font-family:'Syne',sans-serif;font-weight:700">$${a.size}</td>
+      <td style="font-family:monospace;font-size:.75rem">${a.accId}</td>
+      <td style="font-family:monospace;font-size:.75rem">${a.login||'—'}</td>
+      <td><span class="badge b-confirmed">Active</span></td>
+      <td><button class="action-btn ab-view" onclick="showToast('Account details sent to ${a.email}')">Details</button></td>
+    </tr>`).join('')
+    :`<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">No prop accounts assigned yet</td></tr>`;
+}
+
+function renderActivity(){
+  const logs=DB.getLogs();
+  const full=document.getElementById('full-log');
+  if(!full)return;
+  const html=logs.slice().reverse().map(l=>`
+    <div class="al-item">
+      <div class="al-dot al-${l.type||'gold'}"></div>
+      <div class="al-text">${l.msg}</div>
+      <div class="al-time">${new Date(l.ts).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+    </div>`).join('');
+  full.innerHTML=html||'<div style="padding:2rem;text-align:center;color:var(--muted);font-size:.85rem">No activity yet</div>';
+  const ovLog=document.getElementById('activity-log');
+  if(ovLog)ovLog.innerHTML=html?logs.slice(-6).reverse().map(l=>`
+    <div class="al-item">
+      <div class="al-dot al-${l.type||'gold'}"></div>
+      <div class="al-text">${l.msg}</div>
+      <div class="al-time">${new Date(l.ts).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+    </div>`).join(''):'<div style="padding:1.5rem;text-align:center;color:var(--muted);font-size:.82rem">No activity</div>';
+}
+
+function renderPendingQuick(){
+  const pending=DB.getPayments().filter(p=>p.status==='pending');
+  const el=document.getElementById('pending-quick');
+  if(!el)return;
+  el.innerHTML=pending.length?pending.slice(0,5).map(p=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:.8rem 1rem;border-bottom:1px solid rgba(255,255,255,.04);font-size:.8rem;gap:.8rem">
+      <div><div style="font-weight:500">${p.email}</div><div style="font-size:.7rem;color:var(--muted)">${p.product}</div></div>
+      <div style="color:var(--gold);font-family:'Syne',sans-serif;font-weight:700;flex-shrink:0">$${p.amount}</div>
+      <button class="action-btn ab-confirm" onclick="confirmPayment('${p.id}');renderAll()">Confirm</button>
+    </div>`).join('')
+    :'<div style="padding:1.5rem;text-align:center;color:var(--muted);font-size:.82rem">No pending payments 🎉</div>';
+}
+
+function renderRecentUsers(){
+  const users=DB.getUsers().slice(-5).reverse();
+  const el=document.getElementById('recent-users');
+  if(!el)return;
+  el.innerHTML=users.length?users.map(u=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:.8rem 1rem;border-bottom:1px solid rgba(255,255,255,.04);font-size:.8rem;gap:.8rem">
+      <div><div style="font-weight:500">${u.name}</div><div style="font-size:.7rem;color:var(--muted)">${u.email}</div></div>
+      <div style="font-size:.7rem;color:var(--muted)">${u.country||'—'}</div>
+    </div>`).join('')
+    :'<div style="padding:1.5rem;text-align:center;color:var(--muted);font-size:.82rem">No users yet</div>';
+}
+
+function updatePendingCount(){
+  const n=DB.getPayments().filter(p=>p.status==='pending').length;
+  const el=document.getElementById('pending-count');
+  if(el){el.textContent=n;el.style.display=n>0?'inline-block':'none';}
+}
+
+// ── ACTIONS ──
+function addLog(msg,type='gold'){
+  const logs=DB.getLogs();
+  logs.push({msg,type,ts:Date.now()});
+  if(logs.length>200)logs.splice(0,logs.length-200);
+  DB.saveLogs(logs);
+}
+
+function addPayment(){
+  const email=document.getElementById('ap-email').value.trim().toLowerCase();
+  const product=document.getElementById('ap-product').value;
+  const crypto=document.getElementById('ap-crypto').value;
+  const amount=document.getElementById('ap-amount').value.trim();
+  const tx=document.getElementById('ap-tx').value.trim();
+  if(!email||!amount){showToast('⚠️ Email and amount required.');return;}
+  const payments=DB.getPayments();
+  const p={id:'pay_'+Date.now(),email,product,amount:parseFloat(amount),crypto,txHash:tx,status:'confirmed',date:new Date().toISOString(),manual:true};
+  payments.push(p);
+  DB.savePayments(payments);
+  addLog(`Payment confirmed: ${email} — ${product} ($${amount})`, 'green');
+  showToast('✅ Payment added and access granted!');
+  document.getElementById('ap-email').value='';
+  document.getElementById('ap-amount').value='';
+  document.getElementById('ap-tx').value='';
+  renderAll();
+}
+
+function confirmPayment(id){
+  const payments=DB.getPayments();
+  const p=payments.find(p=>p.id===id);
+  if(!p)return;
+  p.status='confirmed';
+  DB.savePayments(payments);
+  addLog(`Payment confirmed: ${p.email} — ${p.product}`, 'green');
+  showToast('✅ Payment confirmed! Access granted.');
+  renderAll();
+}
+
+function rejectPayment(id){
+  const payments=DB.getPayments();
+  const p=payments.find(p=>p.id===id);
+  if(!p)return;
+  p.status='failed';
+  DB.savePayments(payments);
+  addLog(`Payment rejected: ${p.email} — ${p.product}`, 'red');
+  showToast('❌ Payment rejected.');
+  renderAll();
+}
+
+function revokeAccess(id){
+  if(!confirm('Revoke access for this payment? The user will lose access.'))return;
+  const payments=DB.getPayments();
+  const p=payments.find(p=>p.id===id);
+  if(!p)return;
+  p.status='revoked';
+  DB.savePayments(payments);
+  addLog(`Access revoked: ${p.email} — ${p.product}`, 'red');
+  showToast('Access revoked.');
+  renderAll();
+}
+
+function grantAccess(){
+  const email=document.getElementById('ga-email').value.trim().toLowerCase();
+  const course=document.getElementById('ga-course').value;
+  if(!email){showToast('⚠️ Enter customer email.');return;}
+  const courseNames={starter:'Starter Course — $500',vip:'VIP Course — $1,000',full:'Full System — $1,500',signals:'VIP Signals — $100/month',prop100k:'100K Prop Account — $279',prop200k:'200K Prop Account — $499',prop300k:'300K Prop Account — $799'};
+  const payments=DB.getPayments();
+  payments.push({id:'pay_'+Date.now(),email,product:courseNames[course],amount:0,crypto:'Manual',txHash:'',status:'confirmed',date:new Date().toISOString(),manual:true});
+  DB.savePayments(payments);
+  addLog(`Access granted manually: ${email} — ${courseNames[course]}`, 'blue');
+  showToast('✅ Access granted!');
+  document.getElementById('ga-email').value='';
+  renderAll();
+}
+
+function assignPropAcc(){
+  const email=document.getElementById('pa-email').value.trim().toLowerCase();
+  const size=document.getElementById('pa-size').value;
+  const accId=document.getElementById('pa-id').value.trim();
+  const login=document.getElementById('pa-login').value.trim();
+  const pass=document.getElementById('pa-pass').value.trim();
+  const server=document.getElementById('pa-server').value.trim();
+  if(!email||!accId){showToast('⚠️ Email and Account ID required.');return;}
+  const accs=DB.getPropAccs();
+  accs.push({id:'acc_'+Date.now(),email,size,accId,login,password:pass,server,assignedAt:new Date().toISOString()});
+  DB.savePropAccs(accs);
+  addLog(`Prop account assigned: ${email} — ${size} (${accId})`, 'green');
+  showToast('✅ Prop account assigned!');
+  ['pa-email','pa-id','pa-login','pa-pass','pa-server'].forEach(id=>document.getElementById(id).value='');
+  renderAll();
+}
+
+function viewUser(email){
+  const user=DB.getUsers().find(u=>u.email===email);
+  const payments=DB.getPayments().filter(p=>p.email===email&&p.status==='confirmed');
+  if(!user){showToast('User not found.');return;}
+  document.getElementById('modal-content').innerHTML=`
+    <div class="user-detail-row"><span class="udr-key">Name</span><span class="udr-val">${user.name}</span></div>
+    <div class="user-detail-row"><span class="udr-key">Email</span><span class="udr-val">${user.email}</span></div>
+    <div class="user-detail-row"><span class="udr-key">Country</span><span class="udr-val">${user.country||'—'}</span></div>
+    <div class="user-detail-row"><span class="udr-key">Phone</span><span class="udr-val">${user.phone||'—'}</span></div>
+    <div class="user-detail-row"><span class="udr-key">Joined</span><span class="udr-val">${user.joinedAt?new Date(user.joinedAt).toLocaleDateString('en-GB'):'—'}</span></div>
+    <div class="user-detail-row"><span class="udr-key">Confirmed Purchases</span><span class="udr-val" style="color:var(--gold)">${payments.length}</span></div>
+    ${payments.map(p=>`<div class="user-detail-row"><span class="udr-key" style="font-size:.72rem">${p.product}</span><span class="udr-val" style="color:var(--green);font-size:.75rem">$${p.amount}</span></div>`).join('')}`;
+  document.getElementById('user-modal').classList.add('open');
+}
+
+function closeModal(e){if(e.target.id==='user-modal')document.getElementById('user-modal').classList.remove('open');}
+
+function clearLog(){
+  if(confirm('Clear all activity logs?')){DB.saveLogs([]);renderAll();showToast('Log cleared.');}
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+</script>
+</body>
+</html>

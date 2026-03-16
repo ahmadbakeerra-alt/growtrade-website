@@ -1,0 +1,210 @@
+
+================================================================
+  GROWTRADE — VERCEL DEPLOYMENT GUIDE
+  Read this fully before starting. Takes ~15 minutes total.
+================================================================
+
+YOUR FILES (keep all of these together in ONE folder):
+  ✅ index.html       → Main website (homepage)
+  ✅ auth.html        → Login & Register page
+  ✅ dashboard.html   → Member dashboard
+  ✅ classroom.html   → Course classroom
+  ✅ admin.html       → Your admin panel
+  ✅ vercel.json      → Vercel config (don't touch this)
+
+
+================================================================
+  STEP 1 — THINGS TO REPLACE BEFORE GOING LIVE
+================================================================
+
+Open each file in a text editor (Notepad on Windows, TextEdit on Mac)
+and find + replace these placeholders:
+
+IN dashboard.html AND growtrade.html (or index.html):
+  REPLACE_WITH_YOUR_USDT_ADDRESS  → your real USDT TRC20 wallet
+  REPLACE_WITH_YOUR_BTC_ADDRESS   → your real Bitcoin wallet
+  REPLACE_WITH_YOUR_ETH_ADDRESS   → your real Ethereum wallet
+
+IN dashboard.html:
+  YOUR_VIP_CHANNEL_LINK           → your Telegram channel invite link
+  YOUR_SUPPORT_USERNAME           → your Telegram @username for support
+
+IN admin.html:
+  GT_ADMIN_2025                   → change to your own secret password
+
+IN auth.html:
+  GT_ADMIN_2025                   → same password as above
+
+How to find and replace:
+  Windows: Open file in Notepad → press Ctrl+H → find/replace
+  Mac:     Open file in TextEdit → press Cmd+H → find/replace
+
+
+================================================================
+  STEP 2 — CREATE A GITHUB ACCOUNT (free, takes 2 minutes)
+================================================================
+
+1. Go to https://github.com
+2. Click "Sign up"
+3. Enter your email, create a password, choose a username
+4. Verify your email
+5. You now have a GitHub account ✅
+
+
+================================================================
+  STEP 3 — UPLOAD YOUR FILES TO GITHUB
+================================================================
+
+1. Go to https://github.com and log in
+2. Click the green "New" button (top left) to create a new repository
+3. Name it: growtrade-website
+4. Make sure it is set to "Public"
+5. Click "Create repository"
+6. On the next page, click "uploading an existing file"
+7. Drag and drop ALL your files into the box:
+      index.html
+      auth.html
+      dashboard.html
+      classroom.html
+      admin.html
+      vercel.json
+8. Scroll down and click "Commit changes"
+9. Your files are now on GitHub ✅
+
+
+================================================================
+  STEP 4 — DEPLOY TO VERCEL (takes 2 minutes)
+================================================================
+
+1. Go to https://vercel.com
+2. Click "Sign Up"
+3. Choose "Continue with GitHub" — log in with the GitHub you just made
+4. Click "Add New Project"
+5. Find your "growtrade-website" repository and click "Import"
+6. On the settings page — DON'T CHANGE ANYTHING
+7. Click "Deploy"
+8. Wait ~30 seconds...
+9. You will see a green "Congratulations!" screen ✅
+10. Vercel gives you a free link like: https://growtrade-website.vercel.app
+    → Share this with your investor right now!
+
+
+================================================================
+  STEP 5 — CONNECT YOUR CUSTOM DOMAIN (optional but professional)
+================================================================
+
+If you bought growtrade.com on Namecheap:
+
+ON VERCEL:
+1. Go to your project dashboard on Vercel
+2. Click "Settings" → "Domains"
+3. Type: growtrade.com → click "Add"
+4. Vercel shows you two DNS records to add (they look like this):
+      Type: A      Name: @      Value: 76.76.21.21
+      Type: CNAME  Name: www    Value: cname.vercel-dns.com
+
+ON NAMECHEAP:
+1. Log in to Namecheap
+2. Go to "Domain List" → click "Manage" next to growtrade.com
+3. Click "Advanced DNS"
+4. Delete any existing A records
+5. Add the two records Vercel gave you
+6. Wait 10-30 minutes for it to go live
+
+Your site will then be live at https://growtrade.com ✅
+
+
+================================================================
+  STEP 6 — SET UP YOUR FREE PRO EMAIL (Zoho Mail)
+================================================================
+
+1. Go to https://zoho.com/mail
+2. Click "Sign Up for Free"
+3. Choose "Forever Free Plan"
+4. Enter your domain: growtrade.com
+5. Zoho gives you DNS records to add to Namecheap (same as Step 5)
+6. Add them, wait 10 minutes
+7. You now have: support@growtrade.com ✅
+
+This email goes into your files where it says support@growtrade.com
+
+
+================================================================
+  YOUR URLS AFTER GOING LIVE
+================================================================
+
+  Homepage:    https://growtrade.com
+  Login:       https://growtrade.com/auth
+  Dashboard:   https://growtrade.com/dashboard
+  Classroom:   https://growtrade.com/classroom
+  Admin Panel: https://growtrade.com/admin
+
+  Admin login:
+    Email:    admin@growtrade.com
+    Password: GT_ADMIN_2025 (change this!)
+
+
+================================================================
+  HOW TO UPDATE YOUR WEBSITE AFTER LAUNCH
+================================================================
+
+Any time you want to change something:
+1. Edit the HTML file on your computer
+2. Go to your GitHub repository
+3. Click on the file you want to update
+4. Click the pencil icon (Edit)
+5. Paste the new content
+6. Click "Commit changes"
+7. Vercel automatically redeploys in ~30 seconds ✅
+
+
+================================================================
+  IF SOMETHING GOES WRONG
+================================================================
+
+Problem: "Page not found" on Vercel
+Fix: Make sure vercel.json is in your repository
+
+Problem: Files not updating after changes
+Fix: Wait 60 seconds — Vercel takes a moment to redeploy
+
+Problem: Domain not working
+Fix: DNS changes take up to 24 hours to fully propagate worldwide
+
+Problem: Can't log in as admin
+Fix: Email must be admin@growtrade.com exactly (lowercase)
+
+
+================================================================
+  TOTAL COST BREAKDOWN
+================================================================
+
+  Domain (growtrade.com):   ~$10 USDT/year   ← only cost
+  Vercel hosting:           FREE forever
+  GitHub:                   FREE forever
+  Zoho email:               FREE forever
+  ─────────────────────────────────────────
+  TOTAL:                    ~$10 one-time
+
+  Remaining from your $58:  ~$48 USDT reserve
+
+
+================================================================
+  YOUR ADMIN PANEL
+================================================================
+
+To access your admin panel after launch:
+  URL: https://growtrade.com/admin
+  Email: admin@growtrade.com
+  Password: GT_ADMIN_2025
+
+From admin you can:
+  ✅ See all registered users
+  ✅ Confirm or reject payments
+  ✅ Grant course access manually
+  ✅ Assign prop accounts with MT5 credentials
+  ✅ View all activity logs
+
+================================================================
+  Good luck with the launch! You got this. 🚀
+================================================================

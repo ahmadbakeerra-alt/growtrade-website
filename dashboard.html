@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowTrade — My Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#C9A84C;--gold-l:#E8C97A;--gold-d:#8a6e2f;--bg:#080A0E;--bg2:#0D1017;--bg3:#121620;--bg4:#181D27;--border:rgba(201,168,76,.15);--text:#E8E6E0;--muted:#6B7280;--green:#22c55e;--red:#ef4444;--blue:#3b82f6;--purple:#8b5cf6}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;display:flex;overflow:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;font-weight:700}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--gold-d)}
+
+/* SIDEBAR */
+.sidebar{width:245px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;transition:transform .3s}
+.sb-logo{padding:1.2rem 1.2rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.6rem}
+.sb-logo a{display:flex;align-items:center;gap:.6rem;text-decoration:none}
+.logo-text{font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:800;color:var(--gold)}
+.logo-text span{color:var(--text)}
+.sb-user{padding:1.1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.75rem}
+.user-av{width:38px;height:38px;background:linear-gradient(135deg,var(--gold-d),var(--gold));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:.9rem;color:#000;flex-shrink:0}
+.user-name{font-size:.85rem;font-weight:500;color:var(--text)}
+.user-plan{font-size:.65rem;color:var(--gold);letter-spacing:.05em;text-transform:uppercase}
+.sb-nav{flex:1;padding:.6rem 0;overflow-y:auto}
+.nav-sec{font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:.55rem 1.1rem .2rem}
+.nav-item{display:flex;align-items:center;gap:.72rem;padding:.7rem 1.1rem;color:var(--muted);cursor:pointer;transition:all .2s;border-left:2px solid transparent;font-size:.84rem;text-decoration:none}
+.nav-item:hover{color:var(--text);background:rgba(201,168,76,.04)}
+.nav-item.act{color:var(--gold);background:rgba(201,168,76,.07);border-left-color:var(--gold)}
+.nav-badge{margin-left:auto;background:var(--gold);color:#000;font-family:'Syne',sans-serif;font-weight:800;font-size:.58rem;padding:.1rem .4rem}
+.nav-icon{font-size:.95rem;flex-shrink:0;width:18px;text-align:center}
+.sb-bottom{padding:.9rem 1.1rem;border-top:1px solid var(--border)}
+.logout-btn{width:100%;padding:.62rem;background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'Syne',sans-serif;font-weight:600;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.logout-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:rgba(8,10,14,.95);border-bottom:1px solid var(--border);padding:.85rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;backdrop-filter:blur(12px);position:sticky;top:0;z-index:40}
+.tb-left{display:flex;align-items:center;gap:1rem}
+.menu-btn{background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;display:none}
+.page-title{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700}
+.tb-right{display:flex;align-items:center;gap:.9rem}
+.tg-status{display:flex;align-items:center;gap:.4rem;font-size:.74rem;color:var(--muted)}
+.tg-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
+.tg-dot.off{background:var(--red);animation:none}
+.topbar-date{font-size:.74rem;color:var(--muted)}
+.content-area{flex:1;overflow-y:auto;padding:1.5rem}
+.page{display:none}.page.act{display:block}
+
+/* SHARED */
+.sec-title{font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.8rem;display:flex;align-items:center;gap:.4rem}
+.st-dot{width:4px;height:4px;background:var(--gold);border-radius:50%}
+.card{background:var(--bg3);border:1px solid var(--border);padding:1.3rem}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.2rem}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;margin-bottom:1.2rem}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-bottom:1.2rem}
+.btn{padding:.7rem 1.4rem;font-family:'Syne',sans-serif;font-weight:700;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:all .2s;border:none;text-decoration:none;display:inline-block}
+.btn-gold{background:var(--gold);color:#000}.btn-gold:hover{background:var(--gold-l);transform:translateY(-1px)}
+.btn-out{background:transparent;color:var(--gold);border:1px solid var(--gold-d)}.btn-out:hover{background:rgba(201,168,76,.07)}
+.btn-sm{padding:.45rem .9rem;font-size:.7rem}
+
+/* OVERVIEW */
+.welcome{background:linear-gradient(135deg,var(--bg3),var(--bg4));border:1px solid var(--border);padding:1.5rem;margin-bottom:1.2rem;position:relative;overflow:hidden}
+.welcome::after{content:'GT';position:absolute;right:1.2rem;top:50%;transform:translateY(-50%);font-family:'Syne',sans-serif;font-size:5rem;font-weight:800;color:rgba(201,168,76,.05);pointer-events:none}
+.welcome h2{font-size:1.4rem;margin-bottom:.25rem}
+.welcome h2 span{color:var(--gold)}
+.welcome p{color:var(--muted);font-size:.84rem}
+.stat-card{background:var(--bg3);border:1px solid var(--border);padding:1.1rem}
+.sc-l{font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+.sc-v{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--gold)}
+.sc-v.green{color:var(--green)}.sc-v.blue{color:var(--blue)}
+.sc-s{font-size:.66rem;color:var(--muted);margin-top:.18rem}
+/* progress */
+.cp-row{margin-bottom:.85rem}
+.cp-row:last-child{margin-bottom:0}
+.cp-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem}
+.cp-name{font-size:.82rem}
+.cp-pct{font-family:'Syne',sans-serif;font-size:.78rem;font-weight:700;color:var(--gold)}
+.cp-bar{height:3px;background:var(--bg4);border-radius:2px}
+.cp-fill{height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold));border-radius:2px;transition:width .7s}
+.cp-sub{font-size:.62rem;color:var(--muted);margin-top:.2rem}
+/* activity */
+.act-item{display:flex;gap:.65rem;align-items:flex-start;padding:.65rem 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.act-item:last-child{border-bottom:none}
+.ai{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0}
+.ai-g{background:rgba(34,197,94,.1)}.ai-gold{background:rgba(201,168,76,.1)}.ai-b{background:rgba(59,130,246,.1)}
+.at-m{font-size:.8rem}.at-t{font-size:.62rem;color:var(--muted);margin-top:.1rem}
+
+/* COURSES */
+.course-card{background:var(--bg3);border:1px solid var(--border);padding:1.3rem;margin-bottom:1px;display:flex;gap:1rem;align-items:center}
+.cc-main{flex:1}
+.cc-tag{display:inline-block;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;padding:.18rem .5rem;margin-bottom:.5rem}
+.cc-starter{background:rgba(201,168,76,.07);color:var(--gold);border:1px solid var(--gold-d)}
+.cc-vip{background:rgba(99,102,241,.07);color:#818cf8;border:1px solid rgba(99,102,241,.3)}
+.cc-full{background:rgba(201,168,76,.13);color:var(--gold-l);border:1px solid var(--gold)}
+.cc-locked{background:rgba(107,114,128,.1);color:var(--muted);border:1px solid rgba(107,114,128,.2)}
+.cc-title{font-family:'Syne',sans-serif;font-size:1rem;margin-bottom:.3rem}
+.cc-desc{font-size:.78rem;color:var(--muted);line-height:1.6;margin-bottom:.7rem}
+.cc-bar{height:4px;background:var(--bg4);border-radius:2px;margin-bottom:.3rem}
+.cc-fill{height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold));border-radius:2px}
+.cc-meta{font-size:.68rem;color:var(--muted)}
+.cc-right{text-align:right;flex-shrink:0;min-width:100px}
+.cc-pct{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--gold);display:block;margin-bottom:.4rem}
+
+/* PAYMENTS */
+.wallet-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;margin-bottom:1.2rem}
+.wallet-card{background:var(--bg3);border:1px solid var(--border);padding:1.2rem}
+.wc-h{display:flex;align-items:center;gap:.65rem;margin-bottom:.8rem}
+.wc-ic{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.wc-usdt{background:rgba(38,161,123,.15)}.wc-btc{background:rgba(247,147,26,.15)}.wc-eth{background:rgba(98,126,234,.15)}
+.wc-name{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700}
+.wc-net{font-size:.62rem;color:var(--muted)}
+.wc-addr{background:var(--bg4);padding:.65rem;font-family:monospace;font-size:.68rem;color:var(--text);word-break:break-all;line-height:1.5;margin-bottom:.6rem;border:1px solid rgba(255,255,255,.05)}
+.wc-copy{width:100%;padding:.42rem;background:var(--gold);color:#000;border:none;font-family:'Syne',sans-serif;font-weight:700;font-size:.66rem;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.wc-copy:hover{background:var(--gold-l)}
+.pay-form{background:var(--bg3);border:1px solid var(--border);padding:1.2rem;margin-bottom:1.2rem}
+.pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:.8rem}
+.field-input,.field-select{width:100%;padding:.72rem 1rem;background:var(--bg4);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.86rem;outline:none;transition:border-color .2s}
+.field-input:focus,.field-select:focus{border-color:var(--gold)}
+.field-input::placeholder{color:var(--muted)}
+.field-select option{background:var(--bg3)}
+.tx-wrap{overflow-x:auto}
+.tx-table{width:100%;border-collapse:collapse;min-width:550px}
+.tx-table th{text-align:left;font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:.65rem .9rem;border-bottom:1px solid var(--border);background:var(--bg3)}
+.tx-table td{padding:.75rem .9rem;border-bottom:1px solid rgba(255,255,255,.04);font-size:.8rem;background:var(--bg3)}
+.badge{display:inline-block;padding:.18rem .52rem;font-size:.58rem;letter-spacing:.05em;text-transform:uppercase;font-family:'Syne',sans-serif;font-weight:700}
+.b-ok{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.b-pend{background:rgba(201,168,76,.1);color:var(--gold);border:1px solid rgba(201,168,76,.2)}
+
+/* PROP ACCOUNTS */
+.prop-card{background:var(--bg3);border:1px solid var(--border);padding:1.3rem;margin-bottom:1px}
+.prop-card.active-acc{border-color:var(--gold)}
+.pc-h{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.3rem}
+.pc-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800}
+.pc-st{font-size:.6rem;letter-spacing:.05em;text-transform:uppercase;padding:.18rem .5rem}
+.pcs-act{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.pc-cap{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--blue);margin:.2rem 0}
+.pc-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:.8rem 0}
+.pm{background:var(--bg4);padding:.6rem;text-align:center;border:1px solid rgba(255,255,255,.04)}
+.pm-v{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700}
+.pm-v.g{color:var(--green)}.pm-v.gold{color:var(--gold)}
+.pm-l{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:.15rem}
+.dd-bar{height:5px;background:var(--bg4);border-radius:3px;margin-bottom:.7rem}
+.dd-fill{height:100%;border-radius:3px;background:var(--green)}
+.pc-info{font-size:.7rem;color:var(--muted);line-height:1.7}
+.pc-credentials{background:var(--bg4);border:1px solid rgba(201,168,76,.1);padding:.9rem;margin-top:.8rem}
+.cred-title{font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+.cred-row{display:flex;justify-content:space-between;font-size:.76rem;padding:.25rem 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.cred-row:last-child{border-bottom:none}
+.cred-key{color:var(--muted)}.cred-val{font-family:monospace;color:var(--text)}
+.buy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:1rem}
+.buy-card{background:var(--bg3);border:1px solid var(--border);padding:1.1rem;text-align:center}
+.buy-card.pop{border-color:var(--gold);position:relative}
+.bc-label{position:absolute;top:-1px;right:.8rem;background:var(--gold);color:#000;font-family:'Syne',sans-serif;font-weight:800;font-size:.55rem;letter-spacing:.06em;text-transform:uppercase;padding:.15rem .5rem}
+.bc-cap{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--blue)}
+.bc-price{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--gold);margin:.25rem 0 .7rem}
+.bc-sub{font-size:.62rem;color:var(--muted);margin-bottom:.7rem}
+
+/* CERTIFICATES */
+.cert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.2rem}
+.cert-card{background:linear-gradient(135deg,var(--bg3),var(--bg4));border:1px solid var(--border);padding:1.8rem;position:relative;overflow:hidden}
+.cert-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold-d),var(--gold-l),var(--gold-d))}
+.cert-icon{font-size:2.3rem;display:block;margin-bottom:.8rem}
+.cert-card h3{font-size:1rem;margin-bottom:.3rem}
+.cert-card p{font-size:.76rem;color:var(--muted);margin-bottom:.8rem;line-height:1.6}
+.cert-id{font-size:.6rem;color:var(--gold);font-family:monospace;background:rgba(201,168,76,.06);border:1px solid var(--border);padding:.25rem .5rem;display:inline-block;margin-bottom:.8rem}
+.cert-dl{padding:.55rem 1.1rem;background:var(--gold);color:#000;border:none;font-family:'Syne',sans-serif;font-weight:700;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.cert-dl:hover{background:var(--gold-l)}
+.cert-locked{background:var(--bg3);border:1px solid rgba(255,255,255,.06);padding:1.8rem;text-align:center;opacity:.45}
+.cert-locked span{font-size:1.8rem;display:block;margin-bottom:.6rem}
+.cert-locked h3{font-size:.92rem;color:var(--muted)}
+.cert-locked p{font-size:.72rem;color:var(--muted);margin-top:.3rem}
+
+/* TG */
+.tg-hero{background:linear-gradient(135deg,var(--bg3),#0d1520);border:1px solid var(--border);padding:2rem;text-align:center;margin-bottom:1.2rem;max-width:520px;margin-left:auto;margin-right:auto}
+.tg-icon{font-size:3rem;display:block;margin-bottom:.8rem}
+.tg-hero h2{font-size:1.3rem;margin-bottom:.5rem}
+.tg-hero p{color:var(--muted);font-size:.85rem;line-height:1.7;margin-bottom:1.3rem}
+.tg-join{display:block;width:100%;padding:.9rem;background:#229ED9;color:#fff;border:none;font-family:'Syne',sans-serif;font-weight:800;font-size:.9rem;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;margin-bottom:.6rem;text-decoration:none;text-align:center}
+.tg-join:hover{background:#1a8ab3}
+.tg-join.locked-btn{background:var(--bg4);color:var(--muted);cursor:not-allowed}
+.tg-status-row{display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:.76rem;color:var(--muted)}
+.tg-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px}
+.tgf{background:var(--bg3);border:1px solid var(--border);padding:1.1rem}
+.tgf-i{font-size:1.1rem;display:block;margin-bottom:.4rem}
+.tgf h4{font-size:.85rem;margin-bottom:.25rem}
+.tgf p{font-size:.74rem;color:var(--muted);line-height:1.55}
+
+/* FAQ */
+.faq-sec-title{font-family:'Syne',sans-serif;font-size:.92rem;color:var(--gold);padding:.8rem 0 .4rem;border-bottom:1px solid var(--border);margin-bottom:.3rem;display:flex;align-items:center;gap:.4rem}
+.faq-item{border-bottom:1px solid rgba(255,255,255,.04)}
+.faq-q{width:100%;text-align:left;background:none;border:none;color:var(--text);padding:.82rem 0;font-size:.85rem;font-weight:500;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap.8rem;transition:color .2s}
+.faq-q:hover{color:var(--gold)}
+.faq-arrow{font-size:.62rem;color:var(--gold);flex-shrink:0;transition:transform .3s;margin-left:.5rem}
+.faq-a{display:none;padding:.15rem 0 .85rem;font-size:.8rem;color:var(--muted);line-height:1.75}
+.faq-a.open{display:block}
+.faq-arrow.open{transform:rotate(180deg)}
+
+/* SUPPORT */
+.sup-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-bottom:1px}
+.sup-card{background:var(--bg3);border:1px solid var(--border);padding:1.3rem;text-align:center}
+.sup-icon{font-size:1.7rem;display:block;margin-bottom:.6rem}
+.sup-card h3{font-size:.92rem;margin-bottom:.35rem}
+.sup-card p{font-size:.76rem;color:var(--muted);margin-bottom:.9rem;line-height:1.6}
+.ticket{background:var(--bg3);border:1px solid var(--border);padding:1.3rem}
+.tf-area{width:100%;min-height:90px;padding:.75rem 1rem;background:var(--bg4);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.85rem;resize:vertical;outline:none;transition:border-color .2s}
+.tf-area:focus{border-color:var(--gold)}
+.tf-area::placeholder{color:var(--muted)}
+
+/* CHART */
+.chart-container{border:1px solid var(--border);height:480px;background:var(--bg3);margin-bottom:1rem;overflow:hidden}
+.sym-bar{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem}
+.sym-btn{padding:.4rem .85rem;background:var(--bg3);border:1px solid var(--border);color:var(--muted);font-family:'Syne',sans-serif;font-weight:600;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.sym-btn.act{background:var(--gold);color:#000;border-color:var(--gold)}
+
+/* MODAL */
+.modal-ov{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-ov.open{display:flex}
+.modal-box{background:var(--bg3);border:1px solid var(--border);width:100%;max-width:470px;padding:2.2rem;position:relative;animation:fadeUp .3s ease}
+.modal-close{position:absolute;top:.8rem;right:1rem;background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer}
+.modal-close:hover{color:var(--text)}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9000;background:var(--bg3);border:1px solid var(--gold);padding:.72rem 1.35rem;font-size:.82rem;color:var(--gold);display:none;animation:fadeUp .3s ease;max-width:300px}
+.toast.show{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@media(max-width:900px){.sidebar{position:fixed;top:0;left:0;bottom:0;z-index:200;transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.menu-btn{display:block!important}.grid-2,.tg-grid,.sup-grid,.buy-grid,.grid-4{grid-template-columns:1fr}.pc-metrics{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sb-logo"><a href="index.html"><svg width="30" height="30" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" fill="#0D1017"/><rect x="4" y="21" width="5" height="10" fill="#C9A84C" opacity=".45"/><rect x="11" y="16" width="5" height="15" fill="#C9A84C" opacity=".65"/><rect x="18" y="10" width="5" height="21" fill="#C9A84C" opacity=".9"/><rect x="25" y="5" width="5" height="26" fill="#E8C97A"/><polyline points="6,19 13,14 20,8 27,3" stroke="#C9A84C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="logo-text">Grow<span>Trade</span></span></a></div>
+  <div class="sb-user"><div class="user-av" id="user-av">GT</div><div><div class="user-name" id="user-name">Loading...</div><div class="user-plan" id="user-plan">Member</div></div></div>
+  <nav class="sb-nav">
+    <div class="nav-sec">Main</div>
+    <a class="nav-item act" onclick="goTo('overview',this)" href="#"><span class="nav-icon">⬜</span>Overview</a>
+    <a class="nav-item" onclick="goTo('chart',this)" href="#"><span class="nav-icon">📈</span>Live Chart</a>
+    <div class="nav-sec">My Account</div>
+    <a class="nav-item" onclick="goTo('courses',this)" href="#"><span class="nav-icon">🎓</span>My Courses</a>
+    <a class="nav-item" onclick="goTo('prop',this)" href="#"><span class="nav-icon">💰</span>Prop Accounts</a>
+    <a class="nav-item" onclick="goTo('payments',this)" href="#"><span class="nav-icon">💳</span>Payments</a>
+    <a class="nav-item" onclick="goTo('certs',this)" href="#"><span class="nav-icon">🏆</span>Certificates</a>
+    <div class="nav-sec">VIP Access</div>
+    <a class="nav-item" onclick="goTo('signals',this)" href="#"><span class="nav-icon">📲</span>VIP Signals<span class="nav-badge" id="tg-nav-dot">●</span></a>
+    <div class="nav-sec">Help</div>
+    <a class="nav-item" onclick="goTo('faq',this)" href="#"><span class="nav-icon">❓</span>FAQ & Rules</a>
+    <a class="nav-item" onclick="goTo('support',this)" href="#"><span class="nav-icon">💬</span>Support</a>
+    <div class="nav-sec">Site</div>
+    <a class="nav-item" href="index.html"><span class="nav-icon">🌐</span>Main Website</a>
+    <a class="nav-item" href="classroom.html"><span class="nav-icon">🖥️</span>Classroom</a>
+  </nav>
+  <div class="sb-bottom"><button class="logout-btn" onclick="doLogout()">Sign Out</button></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-left">
+      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+      <div class="page-title" id="page-title">Overview</div>
+    </div>
+    <div class="tb-right">
+      <div class="tg-status"><div class="tg-dot" id="tg-dot"></div><span id="tg-label">VIP Active</span></div>
+      <div class="topbar-date" id="tb-date"></div>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- OVERVIEW -->
+    <div class="page act" id="page-overview">
+      <div class="welcome"><h2>Welcome back, <span id="wb-name">Trader</span> 👋</h2><p>Here's your GrowTrade academy dashboard at a glance.</p></div>
+      <div class="grid-4" id="stats-row"></div>
+      <div class="grid-2">
+        <div class="card"><div class="sec-title"><span class="st-dot"></span>Course Progress</div><div id="progress-overview"></div></div>
+        <div class="card"><div class="sec-title"><span class="st-dot"></span>Recent Activity</div><div id="activity-overview"></div></div>
+      </div>
+    </div>
+
+    <!-- CHART -->
+    <div class="page" id="page-chart">
+      <div class="sym-bar" id="sym-bar"></div>
+      <div class="chart-container" id="tv-chart"></div>
+      <div class="card"><div style="font-size:.78rem;color:var(--muted);line-height:1.7">📊 <strong style="color:var(--text)">Pro Tip:</strong> Use this chart to analyse setups before entering any trade. Apply your SMC / ICT concepts directly. Switch between Forex, Futures, and Crypto from the symbol buttons above.</div></div>
+    </div>
+
+    <!-- COURSES -->
+    <div class="page" id="page-courses">
+      <div style="margin-bottom:1.2rem"><h2 style="font-size:1.2rem;margin-bottom:.2rem">My Courses</h2><p style="font-size:.82rem;color:var(--muted)">Track your progress and continue learning.</p></div>
+      <div id="courses-list"></div>
+    </div>
+
+    <!-- PROP ACCOUNTS -->
+    <div class="page" id="page-prop">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;flex-wrap:wrap;gap:.8rem">
+        <div><h2 style="font-size:1.2rem;margin-bottom:.2rem">Prop Accounts</h2><p style="font-size:.82rem;color:var(--muted)">Monitor your funded accounts and purchase new ones.</p></div>
+      </div>
+      <div id="prop-accounts-list"></div>
+      <div style="margin-top:1.5rem"><div class="sec-title"><span class="st-dot"></span>Buy New Account</div>
+      <div class="buy-grid">
+        <div class="buy-card"><div class="bc-cap">$100K</div><div class="bc-sub">Futures · 22-Hour</div><div class="bc-price">$279</div><button class="btn btn-out btn-sm" style="width:100%" onclick="openPayModal('100K Prop Account','279')">Buy Now</button></div>
+        <div class="buy-card pop"><div class="bc-label">Popular</div><div class="bc-cap">$200K</div><div class="bc-sub">Futures · 22-Hour</div><div class="bc-price">$499</div><button class="btn btn-gold btn-sm" style="width:100%" onclick="openPayModal('200K Prop Account','499')">Buy Now</button></div>
+        <div class="buy-card"><div class="bc-cap">$300K</div><div class="bc-sub">Futures · 22-Hour</div><div class="bc-price">$799</div><button class="btn btn-out btn-sm" style="width:100%" onclick="openPayModal('300K Prop Account','799')">Buy Now</button></div>
+      </div></div>
+    </div>
+
+    <!-- PAYMENTS -->
+    <div class="page" id="page-payments">
+      <div style="margin-bottom:1.2rem"><h2 style="font-size:1.2rem;margin-bottom:.2rem">Payments</h2><p style="font-size:.82rem;color:var(--muted)">Send crypto to our wallets below and submit your TX hash.</p></div>
+      <div class="pay-form">
+        <div style="font-family:'Syne',sans-serif;font-size:.92rem;margin-bottom:1rem">Submit New Payment</div>
+        <div class="pf-grid">
+          <div><div style="font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem">Product</div>
+          <select class="field-select" id="pay-product">
+            <option>VIP Signals — $100/month</option><option>Starter Course — $500</option>
+            <option>VIP Course — $1,000</option><option>Full System — $1,500</option>
+            <option>100K Prop Account — $279</option><option>200K Prop Account — $499</option>
+            <option>300K Prop Account — $799</option>
+          </select></div>
+          <div><div style="font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem">Crypto</div>
+          <select class="field-select" id="pay-crypto"><option>USDT</option><option>Bitcoin</option><option>Ethereum</option></select></div>
+        </div>
+        <input class="field-input" id="pay-tx" placeholder="TX Hash / Transaction ID (paste after sending)" style="margin-bottom:.8rem">
+        <button class="btn btn-gold" onclick="submitPayment()">Submit Payment →</button>
+      </div>
+      <div class="sec-title"><span class="st-dot"></span>Wallet Addresses</div>
+      <div class="wallet-row">
+        <div class="wallet-card"><div class="wc-h"><div class="wc-ic wc-usdt">₮</div><div><div class="wc-name">Tether (USDT)</div><div class="wc-net">TRC20 & ERC20</div></div></div><div class="wc-addr" id="w-usdt">REPLACE_WITH_YOUR_USDT_ADDRESS</div><button class="wc-copy" onclick="copyWallet('w-usdt')">📋 Copy USDT Address</button></div>
+        <div class="wallet-card"><div class="wc-h"><div class="wc-ic wc-btc">₿</div><div><div class="wc-name">Bitcoin (BTC)</div><div class="wc-net">Bitcoin Network</div></div></div><div class="wc-addr" id="w-btc">REPLACE_WITH_YOUR_BTC_ADDRESS</div><button class="wc-copy" onclick="copyWallet('w-btc')">📋 Copy BTC Address</button></div>
+        <div class="wallet-card"><div class="wc-h"><div class="wc-ic wc-eth">Ξ</div><div><div class="wc-name">Ethereum (ETH)</div><div class="wc-net">ERC20 Network</div></div></div><div class="wc-addr" id="w-eth">REPLACE_WITH_YOUR_ETH_ADDRESS</div><button class="wc-copy" onclick="copyWallet('w-eth')">📋 Copy ETH Address</button></div>
+      </div>
+      <div class="sec-title"><span class="st-dot"></span>Transaction History</div>
+      <div class="tx-wrap"><table class="tx-table"><thead><tr><th>Date</th><th>Product</th><th>Amount</th><th>Crypto</th><th>TX Hash</th><th>Status</th></tr></thead><tbody id="tx-body"></tbody></table></div>
+    </div>
+
+    <!-- CERTIFICATES -->
+    <div class="page" id="page-certs">
+      <div style="margin-bottom:1.2rem"><h2 style="font-size:1.2rem;margin-bottom:.2rem">Certificates</h2><p style="font-size:.82rem;color:var(--muted)">Complete a course to earn your official GrowTrade certificate.</p></div>
+      <div class="cert-grid" id="certs-grid"></div>
+    </div>
+
+    <!-- SIGNALS -->
+    <div class="page" id="page-signals">
+      <div class="tg-hero" id="tg-hero"></div>
+      <div class="tg-grid">
+        <div class="tgf"><span class="tgf-i">📊</span><h4>Daily Signals</h4><p>Forex, Indices & Crypto — entry, SL & TP on every trade.</p></div>
+        <div class="tgf"><span class="tgf-i">🔴</span><h4>Live Commentary</h4><p>Real-time market bias and session analysis from our traders.</p></div>
+        <div class="tgf"><span class="tgf-i">📚</span><h4>Educational Breakdowns</h4><p>Every signal comes with a full explanation and reasoning.</p></div>
+        <div class="tgf"><span class="tgf-i">🔔</span><h4>Instant Notifications</h4><p>Alerts sent the moment a signal is posted to the channel.</p></div>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="page" id="page-faq">
+      <div style="margin-bottom:1.2rem"><h2 style="font-size:1.2rem;margin-bottom:.2rem">FAQ & Trading Rules</h2><p style="font-size:.82rem;color:var(--muted)">Everything you need to know about prop firm rules and our services.</p></div>
+      <div id="faq-container"></div>
+    </div>
+
+    <!-- SUPPORT -->
+    <div class="page" id="page-support">
+      <div style="margin-bottom:1.2rem"><h2 style="font-size:1.2rem;margin-bottom:.2rem">Support</h2><p style="font-size:.82rem;color:var(--muted)">Reach our team any time.</p></div>
+      <div class="sup-grid">
+        <div class="sup-card"><span class="sup-icon">📲</span><h3>Telegram</h3><p>Fastest response — within 1 hour during trading hours.</p><button class="btn btn-gold btn-sm" onclick="showToast('Opening Telegram... add your real link!')">Open Telegram</button></div>
+        <div class="sup-card"><span class="sup-icon">📧</span><h3>Email</h3><p>For formal requests and payment disputes. 24hr response.</p><button class="btn btn-out btn-sm" onclick="showToast('support@growtrade.com')">Email Us</button></div>
+      </div>
+      <div class="ticket" style="margin-top:1px">
+        <div style="font-family:'Syne',sans-serif;font-size:.92rem;margin-bottom:1rem">Submit a Ticket</div>
+        <input class="field-input" placeholder="Subject" style="margin-bottom:.75rem">
+        <textarea class="tf-area" placeholder="Describe your issue..."></textarea>
+        <button class="btn btn-gold" style="margin-top:.75rem" onclick="showToast('✅ Ticket submitted! We reply within 24 hours.')">Submit Ticket</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PAY MODAL -->
+<div class="modal-ov" id="pay-modal" onclick="closePayModal(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('pay-modal').classList.remove('open')">✕</button>
+    <div style="font-family:'Syne',sans-serif;font-size:1.1rem;margin-bottom:.3rem">Complete Purchase</div>
+    <div id="pm-product" style="color:var(--gold);font-size:.82rem;margin-bottom:1.5rem;padding-bottom:.9rem;border-bottom:1px solid var(--border)"></div>
+    <div style="font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem">Select Crypto</div>
+    <select class="field-select" id="pm-crypto" style="margin-bottom:.8rem"><option>USDT</option><option>Bitcoin</option><option>Ethereum</option></select>
+    <input class="field-input" id="pm-tx" placeholder="TX Hash (paste after sending)" style="margin-bottom:.8rem">
+    <button class="btn btn-gold" style="width:100%" onclick="submitModalPayment()">Confirm Payment →</button>
+    <div style="font-size:.7rem;color:var(--muted);text-align:center;margin-top:.7rem">Access granted within 30–60 minutes of confirmation</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── SHARED DB ───
+const DB={
+  getSession:()=>JSON.parse(localStorage.getItem('gt_session')||'null'),
+  clearSession:()=>localStorage.removeItem('gt_session'),
+  getPayments:()=>JSON.parse(localStorage.getItem('gt_payments')||'[]'),
+  savePayments:(v)=>localStorage.setItem('gt_payments',JSON.stringify(v)),
+  getProgress:()=>JSON.parse(localStorage.getItem('gt_progress')||'{}'),
+  getPropAccs:()=>JSON.parse(localStorage.getItem('gt_prop_accs')||'[]'),
+};
+let user=null;
+
+window.addEventListener('load',()=>{
+  user=DB.getSession();
+  if(!user){window.location.href='auth.html';return;}
+  const init=user.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  document.getElementById('user-av').textContent=init;
+  document.getElementById('user-name').textContent=user.name;
+  document.getElementById('wb-name').textContent=user.name.split(' ')[0];
+  document.getElementById('tb-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  renderAll();
+  loadChart('FOREXCOM:EURUSD',null);
+  buildFAQ();
+  buildSymBar();
+});
+
+function doLogout(){DB.clearSession();window.location.href='auth.html';}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');}
+
+function goTo(page,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('act'));
+  document.getElementById('page-'+page).classList.add('act');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('act'));
+  if(el)el.classList.add('act');
+  const titles={overview:'Overview',chart:'Live Chart',courses:'My Courses',prop:'Prop Accounts',payments:'Payments',certs:'Certificates',signals:'VIP Signals',faq:'FAQ & Rules',support:'Support'};
+  document.getElementById('page-title').textContent=titles[page]||page;
+  document.getElementById('sidebar').classList.remove('open');
+  window.scrollTo(0,0);
+}
+
+function hasAccess(key){
+  return DB.getPayments().some(p=>p.email===user.email&&p.status==='confirmed'&&p.product.toLowerCase().includes(key.toLowerCase()));
+}
+
+function renderAll(){renderStats();renderProgress();renderActivity();renderCourses();renderProp();renderTxHistory();renderCerts();renderSignals();}
+
+function renderStats(){
+  const payments=DB.getPayments().filter(p=>p.email===user.email&&p.status==='confirmed');
+  const prog=DB.getProgress();
+  const allProgress=Object.values(prog).flat();
+  const hasVip=hasAccess('signal');
+  document.getElementById('tg-dot').className='tg-dot'+(hasVip?'':' off');
+  document.getElementById('tg-label').textContent=hasVip?'VIP Active':'Signals Inactive';
+  const el=document.getElementById('stats-row');
+  el.innerHTML=`
+    <div class="stat-card"><div class="sc-l">Active Courses</div><div class="sc-v">${payments.filter(p=>p.product.toLowerCase().includes('course')||p.product.toLowerCase().includes('plan')||p.product.toLowerCase().includes('system')).length}</div><div class="sc-s">Purchased</div></div>
+    <div class="stat-card"><div class="sc-l">Prop Account</div><div class="sc-v blue">${DB.getPropAccs().some(a=>a.email===user.email)?'Active':'—'}</div><div class="sc-s">Funded account</div></div>
+    <div class="stat-card"><div class="sc-l">VIP Signals</div><div class="sc-v ${hasVip?'green':''}">${hasVip?'Active':'Inactive'}</div><div class="sc-s">${hasVip?'Telegram access':'Purchase to unlock'}</div></div>
+    <div class="stat-card"><div class="sc-l">Payments</div><div class="sc-v">${payments.length}</div><div class="sc-s">Confirmed total</div></div>`;
+}
+
+function renderProgress(){
+  const courses=[
+    {id:'foundations',name:'Foundations & Mechanics',key:'starter',modules:8},
+    {id:'advanced',name:'Advanced Strategy',key:'vip',modules:8},
+    {id:'fullsystem',name:'Complete Trading System',key:'full',modules:6},
+  ];
+  const prog=DB.getProgress();
+  const el=document.getElementById('progress-overview');
+  el.innerHTML=courses.map(c=>{
+    const key=user.email+'_'+c.id;
+    const done=(prog[key]||[]).length;
+    const pct=Math.round((done/c.modules)*100);
+    const hasAcc=hasAccess(c.key)||hasAccess('vip course')||hasAccess('full system');
+    return`<div class="cp-row">
+      <div class="cp-h"><span class="cp-name">${c.name}</span><span class="cp-pct">${hasAcc?pct+'%':'🔒'}</span></div>
+      <div class="cp-bar"><div class="cp-fill" style="width:${hasAcc?pct:0}%"></div></div>
+      <div class="cp-sub">${hasAcc?(done===c.modules?'✅ Complete':`${done}/${c.modules} modules done`):'Not enrolled'}</div>
+    </div>`;}).join('');
+}
+
+function renderActivity(){
+  const payments=DB.getPayments().filter(p=>p.email===user.email);
+  const el=document.getElementById('activity-overview');
+  const items=[
+    ...payments.slice(-3).reverse().map(p=>({icon:'💳',cls:'ai-gold',text:`Payment ${p.status}: ${p.product}`,time:new Date(p.date).toLocaleDateString('en-GB')})),
+    {icon:'📖',cls:'ai-b',text:'Welcome to GrowTrade Academy!',time:'Account created'},
+  ];
+  el.innerHTML=items.map(a=>`<div class="act-item"><div class="ai ${a.cls}">${a.icon}</div><div><div class="at-m">${a.text}</div><div class="at-t">${a.time}</div></div></div>`).join('');
+}
+
+function renderCourses(){
+  const list=[
+    {id:'foundations',name:'Foundations & Mechanics',key:'starter',desc:'Market structure, price action, risk management, and core trading mechanics.',tag:'Starter',tagCls:'cc-starter',modules:8,classroomKey:'foundations'},
+    {id:'advanced',name:'Advanced Strategy + Mentorship',key:'vip',desc:'Smart Money Concepts, order flow, 1-on-1 mentorship, and live sessions.',tag:'VIP',tagCls:'cc-vip',modules:8,classroomKey:'advanced'},
+    {id:'fullsystem',name:'Complete Trading System',key:'full',desc:'Footprint Charts, Bookmap, ICT, SMC — the full institutional edge.',tag:'Full System',tagCls:'cc-full',modules:6,classroomKey:'fullsystem'},
+  ];
+  const prog=DB.getProgress();
+  const el=document.getElementById('courses-list');
+  el.innerHTML=list.map(c=>{
+    const hasAcc=hasAccess(c.key)||hasAccess('vip course')||hasAccess('full system')||hasAccess('full system package');
+    const key=user.email+'_'+c.id;
+    const done=(prog[key]||[]).length;
+    const pct=Math.round((done/c.modules)*100);
+    return`<div class="course-card">
+      <div class="cc-main">
+        <div class="cc-tag ${hasAcc?c.tagCls:'cc-locked'}">${hasAcc?c.tag:'🔒 Locked'}</div>
+        <div class="cc-title">${c.name}</div>
+        <div class="cc-desc">${c.desc}</div>
+        ${hasAcc?`<div class="cc-bar"><div class="cc-fill" style="width:${pct}%"></div></div><div class="cc-meta">${pct}% complete · ${done}/${c.modules} modules</div>`:'<div class="cc-meta" style="color:var(--muted)">Purchase to unlock this course</div>'}
+      </div>
+      <div class="cc-right">
+        ${hasAcc?`<span class="cc-pct">${pct}%</span><a href="classroom.html?course=${c.classroomKey}" class="btn ${pct>0?'btn-gold':'btn-out'} btn-sm">${pct>0?'Continue':'Start'}</a>`:`<button class="btn btn-out btn-sm" onclick="openPayModal('${c.name}','${c.key==='starter'?'500':c.key==='vip'?'1000':'1500'}')">Unlock</button>`}
+      </div>
+    </div>`;}).join('');
+}
+
+function renderProp(){
+  const accs=DB.getPropAccs().filter(a=>a.email===user.email);
+  const el=document.getElementById('prop-accounts-list');
+  el.innerHTML=accs.length?accs.map(a=>`
+    <div class="prop-card active-acc">
+      <div class="pc-h"><div class="pc-title">Futures ${a.size} — Traders Launch</div><div class="pc-st pcs-act">Active</div></div>
+      <div class="pc-cap">$${parseInt(a.size.replace('K',''))*1000}</div>
+      <div style="font-size:.68rem;color:var(--muted);margin-bottom:.8rem">Account ID: ${a.accId} · Assigned: ${new Date(a.assignedAt).toLocaleDateString('en-GB')}</div>
+      <div class="pc-metrics">
+        <div class="pm"><div class="pm-v gold">$${a.size==='100K'?'2,000':a.size==='200K'?'4,000':'6,000'}</div><div class="pm-l">Target</div></div>
+        <div class="pm"><div class="pm-v">80%</div><div class="pm-l">Split</div></div>
+        <div class="pm"><div class="pm-v">$${a.size==='100K'?'1,000':a.size==='200K'?'2,000':'3,000'}</div><div class="pm-l">Max DD</div></div>
+        <div class="pm"><div class="pm-v">22hr</div><div class="pm-l">Session</div></div>
+      </div>
+      ${a.login?`<div class="pc-credentials">
+        <div class="cred-title">MT5 Login Credentials</div>
+        <div class="cred-row"><span class="cred-key">Login</span><span class="cred-val">${a.login}</span></div>
+        <div class="cred-row"><span class="cred-key">Password</span><span class="cred-val">${a.password||'—'}</span></div>
+        <div class="cred-row"><span class="cred-key">Server</span><span class="cred-val">${a.server||'—'}</span></div>
+      </div>`:''}
+    </div>`).join('')
+    :`<div class="card" style="text-align:center;padding:2rem;color:var(--muted);font-size:.88rem">No prop accounts yet. Purchase one below to get started.</div>`;
+}
+
+function renderTxHistory(){
+  const payments=DB.getPayments().filter(p=>p.email===user.email);
+  const tbody=document.getElementById('tx-body');
+  tbody.innerHTML=payments.length?payments.slice().reverse().map(p=>`
+    <tr>
+      <td>${new Date(p.date).toLocaleDateString('en-GB')}</td>
+      <td>${p.product}</td>
+      <td style="color:var(--gold);font-family:'Syne',sans-serif;font-weight:700">$${p.amount}</td>
+      <td>${p.crypto||'—'}</td>
+      <td style="font-family:monospace;font-size:.7rem;color:var(--muted)">${p.txHash?p.txHash.substring(0,10)+'…':'Manual'}</td>
+      <td><span class="badge ${p.status==='confirmed'?'b-ok':'b-pend'}">${p.status}</span></td>
+    </tr>`).join('')
+    :`<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:1.5rem">No transactions yet</td></tr>`;
+}
+
+function renderCerts(){
+  const courses=[
+    {id:'foundations',name:'Foundations & Mechanics',modules:8,certId:'CERT-GT-2025-FM'},
+    {id:'advanced',name:'Advanced Strategy',modules:8,certId:'CERT-GT-2025-AS'},
+    {id:'fullsystem',name:'Complete Trading System',modules:6,certId:'CERT-GT-2025-FS'},
+  ];
+  const prog=DB.getProgress();
+  const el=document.getElementById('certs-grid');
+  el.innerHTML=courses.map(c=>{
+    const key=user.email+'_'+c.id;
+    const done=(prog[key]||[]).length;
+    const complete=done>=c.modules;
+    const certNum=Math.floor(Math.random()*90000+10000);
+    return complete?`
+      <div class="cert-card">
+        <span class="cert-icon">🏆</span>
+        <h3>${c.name}</h3>
+        <p>All ${c.modules} modules completed. Certificate of completion issued by GrowTrade Academy.</p>
+        <div class="cert-id">${c.certId}-${certNum}</div><br>
+        <button class="cert-dl" onclick="showToast('📄 Certificate downloaded!')">Download PDF</button>
+      </div>`:`
+      <div class="cert-locked">
+        <span>🔒</span>
+        <h3>${c.name}</h3>
+        <p>${done}/${c.modules} modules done — complete the course to earn this certificate</p>
+      </div>`;}).join('');
+}
+
+function renderSignals(){
+  const hasAcc=hasAccess('signal');
+  const el=document.getElementById('tg-hero');
+  el.innerHTML=`
+    <span class="tg-icon">📲</span>
+    <h2>VIP Telegram Signals</h2>
+    <p>${hasAcc?'Your VIP membership is active. Access our exclusive daily signals channel with high-probability setups, live commentary, and analysis.':'Subscribe to our VIP Signals channel and receive daily high-probability trade setups directly in Telegram.'}</p>
+    <button class="tg-join${hasAcc?'':' locked-btn'}" onclick="${hasAcc?"showToast('🔗 Opening Telegram... replace with your real channel link!')":"openPayModal('VIP Signals','100')"}">${hasAcc?'Join VIP Channel →':'Subscribe — $100/month'}</button>
+    <div class="tg-status-row"><div class="tg-dot${hasAcc?'':' off'}"></div><span>${hasAcc?'Active · Cancel anytime':'Not subscribed'}</span></div>`;
+}
+
+// ── PAYMENTS ──
+function copyWallet(id){
+  const txt=document.getElementById(id).textContent;
+  navigator.clipboard.writeText(txt).then(()=>showToast('✓ Address copied!'));
+}
+
+function submitPayment(){
+  const tx=document.getElementById('pay-tx').value.trim();
+  if(!tx){showToast('⚠️ Please enter your TX hash.');return;}
+  const product=document.getElementById('pay-product').value;
+  const crypto=document.getElementById('pay-crypto').value;
+  const amt=product.match(/\$([\d,]+)/)?.[1]?.replace(',','')||'0';
+  const payments=DB.getPayments();
+  payments.push({id:'pay_'+Date.now(),email:user.email,product,amount:parseFloat(amt),crypto,txHash:tx,status:'pending',date:new Date().toISOString()});
+  DB.savePayments(payments);
+  showToast('✅ Payment submitted! Access granted within 30–60 minutes.');
+  document.getElementById('pay-tx').value='';
+  renderTxHistory();
+}
+
+let modalProduct='', modalPrice='';
+function openPayModal(product,price){
+  modalProduct=product; modalPrice=price;
+  document.getElementById('pm-product').textContent=product+' — $'+price;
+  document.getElementById('pay-modal').classList.add('open');
+}
+function closePayModal(e){if(e.target.id==='pay-modal')document.getElementById('pay-modal').classList.remove('open');}
+function submitModalPayment(){
+  const tx=document.getElementById('pm-tx').value.trim();
+  if(!tx){showToast('⚠️ Enter your TX hash.');return;}
+  const payments=DB.getPayments();
+  payments.push({id:'pay_'+Date.now(),email:user.email,product:modalProduct,amount:parseFloat(modalPrice),crypto:document.getElementById('pm-crypto').value,txHash:tx,status:'pending',date:new Date().toISOString()});
+  DB.savePayments(payments);
+  showToast('✅ Payment submitted! You will receive access within 30–60 minutes.');
+  document.getElementById('pay-modal').classList.remove('open');
+  document.getElementById('pm-tx').value='';
+  renderAll();
+}
+
+// ── CHART ──
+const SYMS=[{s:'FOREXCOM:EURUSD',l:'EUR/USD'},{s:'OANDA:XAUUSD',l:'Gold'},{s:'CME_MINI:NQ1!',l:'NQ Futures'},{s:'CME_MINI:ES1!',l:'ES Futures'},{s:'BINANCE:BTCUSDT',l:'BTC'},{s:'BINANCE:ETHUSDT',l:'ETH'},{s:'FOREXCOM:GBPUSD',l:'GBP/USD'},{s:'PEPPERSTONE:USOIL',l:'Oil'}];
+let activeSym='FOREXCOM:EURUSD';
+function buildSymBar(){
+  document.getElementById('sym-bar').innerHTML=SYMS.map(s=>`<button class="sym-btn${s.s===activeSym?' act':''}" onclick="loadChart('${s.s}',this)">${s.l}</button>`).join('');
+}
+function loadChart(sym,btn){
+  activeSym=sym;
+  document.querySelectorAll('.sym-btn').forEach(b=>b.classList.remove('act'));
+  if(btn)btn.classList.add('act');
+  const c=document.getElementById('tv-chart');
+  c.innerHTML='';
+  const s=document.createElement('script');
+  s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  s.async=true;
+  s.innerHTML=JSON.stringify({autosize:true,symbol:sym,interval:'15',timezone:'Etc/UTC',theme:'dark',style:'1',locale:'en',backgroundColor:'#080A0E',gridColor:'rgba(201,168,76,0.04)',allow_symbol_change:false,calendar:false,support_host:'https://www.tradingview.com'});
+  c.appendChild(s);
+}
+
+// ── FAQ ──
+const FAQS=[
+  {q:'What is the profit target for each account?',a:'100K = $2,000 · 200K = $4,000 · 300K = $6,000. No time limit on evaluations.'},
+  {q:'What is the daily drawdown limit?',a:'EOD drawdown: 100K = $1,000 · 200K = $2,000 · 300K = $3,000. Calculated at day close, not intraday.'},
+  {q:'What instruments can I trade?',a:'All futures: Equity Index (NQ, ES), Commodities (Gold, Oil), and Crypto Futures. 22-hour session: 6pm–4am EST.'},
+  {q:'What are the contract limits?',a:'100K: 2 Mini / 20 Micros → scale to 15. 200K: 4 Mini / 40 Micros → scale to 15. 300K: 6 Mini / 60 Micros → scale to 15.'},
+  {q:'Is there a monthly fee once funded?',a:'No. The evaluation is a one-time fee only. No ongoing charges once you are funded.'},
+  {q:'What is the profit split?',a:'80% to the trader. No minimum profitable days required before requesting a payout.'},
+  {q:'Are EAs and bots allowed?',a:'Yes — algorithmic trading and copy trading are permitted within the risk rules.'},
+  {q:'What happens if I breach drawdown?',a:'The account is automatically failed. Purchase a new evaluation to restart — GrowTrade will guide you through the process.'},
+  {q:'How does GrowTrade manage my prop account?',a:'GrowTrade purchases your Traders Launch evaluation and assigns it to you. Once funded, your account is live on TL for payouts.'},
+  {q:'What crypto payments are accepted?',a:'USDT (TRC20/ERC20), Bitcoin (BTC), and Ethereum (ETH). Access granted within 30–60 mins of payment confirmation.'},
+  {q:'How do I access my VIP Telegram signals?',a:'After confirming your payment, you will receive a private Telegram invite link within 60 minutes granting access to the members-only channel.'},
+  {q:'How do I earn a certificate?',a:'Certificates are awarded upon 100% completion of any GrowTrade course. Download as PDF from the Certificates section of your dashboard.'},
+];
+function buildFAQ(){
+  document.getElementById('faq-container').innerHTML=FAQS.map((f,i)=>`
+    <div class="faq-item">
+      <button class="faq-q" onclick="tFAQ(${i})"><span style="flex:1;text-align:left">${f.q}</span><span class="faq-arrow" id="fa-${i}">▼</span></button>
+      <div class="faq-a" id="faq-${i}">${f.a}</div>
+    </div>`).join('');
+}
+function tFAQ(i){
+  const a=document.getElementById('faq-'+i),ar=document.getElementById('fa-'+i),open=a.classList.contains('open');
+  document.querySelectorAll('.faq-a').forEach(e=>e.classList.remove('open'));
+  document.querySelectorAll('.faq-arrow').forEach(e=>e.classList.remove('open'));
+  if(!open){a.classList.add('open');ar.classList.add('open');}
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+</script>
+</body>
+</html>

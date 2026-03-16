@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowTrade — Classroom</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#C9A84C;--gold-l:#E8C97A;--gold-d:#8a6e2f;--bg:#080A0E;--bg2:#0D1017;--bg3:#121620;--bg4:#181D27;--border:rgba(201,168,76,.15);--text:#E8E6E0;--muted:#6B7280;--green:#22c55e;--red:#ef4444;--blue:#3b82f6}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;font-weight:700}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--gold-d)}
+
+/* TOP NAV */
+.top-nav{background:rgba(8,10,14,.96);border-bottom:1px solid var(--border);padding:.8rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;backdrop-filter:blur(12px);z-index:50}
+.nav-left{display:flex;align-items:center;gap:1.2rem}
+.logo{display:flex;align-items:center;gap:.5rem;text-decoration:none}
+.logo-text{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--gold)}
+.logo-text span{color:var(--text)}
+.breadcrumb{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.4rem}
+.breadcrumb a{color:var(--muted);text-decoration:none;transition:color .2s}.breadcrumb a:hover{color:var(--gold)}
+.breadcrumb-sep{color:var(--border)}
+.nav-right{display:flex;align-items:center;gap:1rem}
+.user-chip{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:var(--muted)}
+.user-av{width:28px;height:28px;background:linear-gradient(135deg,var(--gold-d),var(--gold));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:.68rem;color:#000}
+.btn-sm{padding:.42rem .9rem;font-family:'Syne',sans-serif;font-weight:700;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block}
+.btn-gold{background:var(--gold);color:#000;border:none}.btn-gold:hover{background:var(--gold-l)}
+.btn-out{background:transparent;color:var(--muted);border:1px solid var(--border)}.btn-out:hover{border-color:var(--gold);color:var(--gold)}
+
+/* LAYOUT */
+.layout{display:flex;flex:1;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:300px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0}
+.sidebar-header{padding:1.2rem;border-bottom:1px solid var(--border)}
+.course-selector{width:100%;padding:.65rem .9rem;background:var(--bg4);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;cursor:pointer}
+.course-selector:focus{border-color:var(--gold)}
+.course-selector option{background:var(--bg3)}
+.course-progress-wrap{margin-top:.9rem}
+.cp-label{font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:.4rem}
+.cp-bar{height:4px;background:var(--bg4);border-radius:2px}
+.cp-fill{height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold));border-radius:2px;transition:width .6s}
+.modules-list{flex:1;overflow-y:auto;padding:.5rem 0}
+.module-section{margin-bottom:.3rem}
+.module-section-title{padding:.5rem 1.2rem;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.module-item{display:flex;align-items:center;gap:.8rem;padding:.72rem 1.2rem;cursor:pointer;transition:all .2s;border-left:2px solid transparent;position:relative}
+.module-item:hover{background:rgba(201,168,76,.04);color:var(--text)}
+.module-item.act{background:rgba(201,168,76,.07);border-left-color:var(--gold);color:var(--gold)}
+.module-item.done{color:var(--green)}
+.module-item.locked{opacity:.45;cursor:not-allowed}
+.mi-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0}
+.mi-todo{background:var(--bg4);border:1px solid var(--border)}
+.mi-done{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.2)}
+.mi-active{background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.25)}
+.mi-locked{background:var(--bg4);border:1px solid rgba(255,255,255,.07)}
+.mi-info{flex:1}
+.mi-title{font-size:.82rem;font-weight:500;line-height:1.3}
+.mi-meta{font-size:.65rem;color:var(--muted);margin-top:.15rem}
+.mi-duration{font-size:.62rem;color:var(--muted);flex-shrink:0}
+
+/* CONTENT AREA */
+.content{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.video-section{background:#000;position:relative;aspect-ratio:16/9;max-height:55vh;flex-shrink:0}
+.video-section iframe{width:100%;height:100%;border:none;display:block}
+.video-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);gap:.8rem}
+.video-placeholder .play-icon{font-size:3rem;opacity:.3}
+.lesson-body{padding:2rem;flex:1}
+.lesson-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.lesson-title{font-size:1.4rem;letter-spacing:-.02em}
+.lesson-meta{display:flex;gap:.8rem;align-items:center;margin-top:.4rem;flex-wrap:wrap}
+.lesson-tag{font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;padding:.2rem .6rem;border:1px solid var(--border);color:var(--muted)}
+.lesson-actions{display:flex;gap:.6rem;flex-wrap:wrap}
+.lesson-desc{font-size:.9rem;color:var(--muted);line-height:1.75;margin-bottom:2rem;max-width:760px}
+/* TABS */
+.lesson-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.5rem;gap:0}
+.ltab{padding:.65rem 1.2rem;background:none;border:none;font-family:'Syne',sans-serif;font-weight:600;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.ltab.act{color:var(--gold);border-bottom-color:var(--gold)}
+.tab-content{display:none}.tab-content.act{display:block}
+/* RESOURCES */
+.resource-list{display:flex;flex-direction:column;gap:.6rem}
+.resource-item{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;background:var(--bg3);border:1px solid var(--border);gap:1rem}
+.ri-left{display:flex;align-items:center;gap:.75rem}
+.ri-icon{font-size:1.2rem}
+.ri-name{font-size:.85rem;font-weight:500}
+.ri-size{font-size:.72rem;color:var(--muted)}
+.ri-dl{padding:.38rem .8rem;background:var(--bg4);border:1px solid var(--border);color:var(--gold);font-family:'Syne',sans-serif;font-weight:700;font-size:.68rem;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.ri-dl:hover{background:var(--gold);color:#000;border-color:var(--gold)}
+/* NOTES */
+.notes-area{width:100%;min-height:120px;padding:.9rem 1rem;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.88rem;resize:vertical;outline:none;line-height:1.7;transition:border-color .2s}
+.notes-area:focus{border-color:var(--gold)}
+.notes-area::placeholder{color:var(--muted)}
+/* QUIZ */
+.quiz-q{font-size:.92rem;font-weight:500;margin-bottom:1rem;line-height:1.6}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.2rem}
+.quiz-opt{display:flex;align-items:center;gap:.75rem;padding:.8rem 1rem;background:var(--bg3);border:1px solid var(--border);cursor:pointer;transition:all .2s;font-size:.85rem}
+.quiz-opt:hover{border-color:var(--gold);background:rgba(201,168,76,.04)}
+.quiz-opt.selected{border-color:var(--gold);background:rgba(201,168,76,.08);color:var(--gold)}
+.quiz-opt.correct{border-color:var(--green);background:rgba(34,197,94,.08);color:var(--green)}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(239,68,68,.08);color:var(--red)}
+.quiz-opt input{accent-color:var(--gold);flex-shrink:0}
+/* COMPLETE BTN */
+.complete-wrap{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.complete-btn{padding:.85rem 2rem;background:var(--gold);color:#000;border:none;font-family:'Syne',sans-serif;font-weight:800;font-size:.88rem;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.complete-btn:hover{background:var(--gold-l);transform:translateY(-1px)}
+.complete-btn:disabled{background:var(--bg4);color:var(--muted);border:1px solid var(--border);cursor:default;transform:none}
+.complete-note{font-size:.78rem;color:var(--muted)}
+/* LOCKED OVERLAY */
+.locked-overlay{padding:4rem 2rem;text-align:center;display:none}
+.locked-overlay.show{display:block}
+.lo-icon{font-size:3rem;margin-bottom:1rem}
+.lo-title{font-family:'Syne',sans-serif;font-size:1.5rem;margin-bottom:.6rem}
+.lo-desc{color:var(--muted);font-size:.9rem;margin-bottom:2rem;line-height:1.7}
+/* CERT BANNER */
+.cert-banner{background:linear-gradient(135deg,rgba(201,168,76,.1),rgba(201,168,76,.05));border:1px solid var(--gold);padding:1.5rem 2rem;display:flex;align-items:center;gap:1.2rem;margin-bottom:1.5rem;display:none}
+.cert-banner.show{display:flex}
+.cb-icon{font-size:2rem;flex-shrink:0}
+.cb-text h3{font-size:1rem;color:var(--gold);margin-bottom:.2rem}
+.cb-text p{font-size:.82rem;color:var(--muted)}
+.cb-btn{margin-left:auto;padding:.65rem 1.4rem;background:var(--gold);color:#000;border:none;font-family:'Syne',sans-serif;font-weight:700;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;flex-shrink:0}
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9000;background:var(--bg3);border:1px solid var(--gold);padding:.72rem 1.35rem;font-size:.82rem;color:var(--gold);display:none;animation:fadeUp .3s ease}
+.toast.show{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:768px){.sidebar{display:none}.layout{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="top-nav">
+  <div class="nav-left">
+    <a href="index.html" class="logo">
+      <svg width="28" height="28" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" fill="#0D1017"/><rect x="4" y="21" width="5" height="10" fill="#C9A84C" opacity=".45"/><rect x="11" y="16" width="5" height="15" fill="#C9A84C" opacity=".65"/><rect x="18" y="10" width="5" height="21" fill="#C9A84C" opacity=".9"/><rect x="25" y="5" width="5" height="26" fill="#E8C97A"/><polyline points="6,19 13,14 20,8 27,3" stroke="#C9A84C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="logo-text">Grow<span>Trade</span></span>
+    </a>
+    <div class="breadcrumb">
+      <span class="breadcrumb-sep">›</span>
+      <a href="dashboard.html">Dashboard</a>
+      <span class="breadcrumb-sep">›</span>
+      <span id="bc-course">Classroom</span>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="user-chip">
+      <div class="user-av" id="top-av">GT</div>
+      <span id="top-name">Trader</span>
+    </div>
+    <a href="dashboard.html" class="btn-sm btn-out">Dashboard</a>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <select class="course-selector" id="course-selector" onchange="loadCourse(this.value)">
+        <option value="foundations">Foundations & Mechanics</option>
+        <option value="advanced">Advanced Strategy + Mentorship</option>
+        <option value="fullsystem">Complete Trading System</option>
+      </select>
+      <div class="course-progress-wrap">
+        <div class="cp-label"><span>Course progress</span><span id="prog-pct">0%</span></div>
+        <div class="cp-bar"><div class="cp-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="modules-list" id="modules-list"></div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content" id="content-area">
+
+    <!-- Cert banner -->
+    <div class="cert-banner" id="cert-banner">
+      <div class="cb-icon">🏆</div>
+      <div class="cb-text">
+        <h3>Course Complete — Certificate Earned!</h3>
+        <p>You have completed all modules. Your certificate is ready to download from your dashboard.</p>
+      </div>
+      <button class="cb-btn" onclick="window.location.href='dashboard.html#certs'">View Certificate</button>
+    </div>
+
+    <!-- Video -->
+    <div class="video-section" id="video-section">
+      <div class="video-placeholder" id="video-placeholder">
+        <div class="play-icon">▶</div>
+        <div style="font-size:.88rem">Select a module to start learning</div>
+      </div>
+      <div id="video-embed" style="display:none;width:100%;height:100%"></div>
+    </div>
+
+    <!-- Locked overlay -->
+    <div class="locked-overlay" id="locked-overlay">
+      <div class="lo-icon">🔒</div>
+      <h2 class="lo-title">Course Locked</h2>
+      <p class="lo-desc">You haven't purchased this course yet. Unlock it to access all video lessons, resources, and your certificate.</p>
+      <a href="index.html#courses" class="btn-gold btn-sm" style="padding:.9rem 2rem;font-size:.88rem">Purchase Course →</a>
+    </div>
+
+    <!-- Lesson body -->
+    <div class="lesson-body" id="lesson-body">
+      <div class="lesson-header">
+        <div>
+          <div class="lesson-title" id="lesson-title">Select a Module</div>
+          <div class="lesson-meta">
+            <span class="lesson-tag" id="lesson-tag">Course</span>
+            <span style="font-size:.75rem;color:var(--muted)" id="lesson-duration">—</span>
+          </div>
+        </div>
+        <div class="lesson-actions">
+          <button class="btn-sm btn-out" id="prev-btn" onclick="prevLesson()">← Prev</button>
+          <button class="btn-sm btn-gold" id="next-btn" onclick="nextLesson()">Next →</button>
+        </div>
+      </div>
+
+      <div class="cert-banner" id="inline-cert" style="display:none"></div>
+
+      <div class="lesson-tabs">
+        <button class="ltab act" onclick="switchLTab('overview',this)">Overview</button>
+        <button class="ltab" onclick="switchLTab('resources',this)">Resources</button>
+        <button class="ltab" onclick="switchLTab('notes',this)">My Notes</button>
+        <button class="ltab" onclick="switchLTab('quiz',this)">Quiz</button>
+      </div>
+
+      <div class="tab-content act" id="lt-overview">
+        <p class="lesson-desc" id="lesson-desc">Choose a module from the sidebar to begin.</p>
+        <div id="lesson-topics"></div>
+      </div>
+
+      <div class="tab-content" id="lt-resources">
+        <div class="resource-list" id="resource-list"></div>
+      </div>
+
+      <div class="tab-content" id="lt-notes">
+        <div style="font-size:.78rem;color:var(--muted);margin-bottom:.75rem">Your private notes for this lesson — auto-saved</div>
+        <textarea class="notes-area" id="notes-area" placeholder="Type your notes here..." oninput="saveNote()"></textarea>
+        <div style="font-size:.7rem;color:var(--muted);margin-top:.4rem" id="note-saved"></div>
+      </div>
+
+      <div class="tab-content" id="lt-quiz">
+        <div id="quiz-area"></div>
+      </div>
+
+      <div class="complete-wrap">
+        <button class="complete-btn" id="complete-btn" onclick="markComplete()">✓ Mark as Complete</button>
+        <span class="complete-note" id="complete-note"></span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── SHARED DB ──
+const DB={
+  getSession:()=>JSON.parse(localStorage.getItem('gt_session')||'null'),
+  getPayments:()=>JSON.parse(localStorage.getItem('gt_payments')||'[]'),
+  getProgress:()=>JSON.parse(localStorage.getItem('gt_progress')||'{}'),
+  saveProgress:(v)=>localStorage.setItem('gt_progress',JSON.stringify(v)),
+  getNotes:()=>JSON.parse(localStorage.getItem('gt_notes')||'{}'),
+  saveNotes:(v)=>localStorage.setItem('gt_notes',JSON.stringify(v)),
+};
+
+let currentUser=null, currentCourseId='foundations', currentModuleIdx=0, currentModule=null;
+
+// ── COURSE DATA ──
+const COURSES = {
+  foundations:{
+    title:'Foundations & Mechanics',
+    price:'$500',
+    productKey:'starter',
+    sections:[
+      {title:'Section 1 — Market Basics', modules:[
+        {id:'f1',title:'Welcome & Course Overview',duration:'8 min',desc:'Introduction to the course structure, what you will learn, and how to get the most from GrowTrade Academy.',videoId:'dQw4w9WgXcQ',resources:[{name:'Course Roadmap PDF',size:'1.2 MB'},{name:'Trading Glossary',size:'0.8 MB'}],quiz:{q:'What is the primary goal of this course?',opts:['To predict the market perfectly','To build consistent risk-managed trading skills','To get rich quickly','To trade every day'],ans:1}},
+        {id:'f2',title:'Understanding Financial Markets',duration:'22 min',desc:'Deep dive into how markets work — who the participants are, what drives price, and how capital flows through the global financial system.',videoId:'dQw4w9WgXcQ',resources:[{name:'Market Structure Guide',size:'2.1 MB'}],quiz:{q:'Who are the primary market participants?',opts:['Retail traders only','Institutions, market makers, and retail traders','Only central banks','Only hedge funds'],ans:1}},
+        {id:'f3',title:'Candlestick Patterns Mastery',duration:'35 min',desc:'Learn to read every major candlestick pattern and understand the psychology behind price rejection, accumulation, and distribution.',videoId:'dQw4w9WgXcQ',resources:[{name:'Candlestick Cheat Sheet',size:'1.5 MB'},{name:'Pattern Recognition Exercise',size:'0.9 MB'}],quiz:{q:'What does a Doji candlestick indicate?',opts:['Strong bullish momentum','Market indecision / equilibrium','Bearish reversal only','High volume session'],ans:1}},
+      ]},
+      {title:'Section 2 — Price Action', modules:[
+        {id:'f4',title:'Support & Resistance Levels',duration:'28 min',desc:'How to correctly identify, draw, and trade key support and resistance levels on any timeframe and any instrument.',videoId:'dQw4w9WgXcQ',resources:[{name:'S&R Drawing Guide',size:'1.8 MB'}],quiz:{q:'What makes a support level significant?',opts:['It was drawn randomly','Multiple rejections at the same price area','The first time price touches it','When it appears on one timeframe only'],ans:1}},
+        {id:'f5',title:'Market Structure & Trend',duration:'31 min',desc:'Understanding higher highs, higher lows, break of structure, and how to determine the true direction of any market.',videoId:'dQw4w9WgXcQ',resources:[{name:'Market Structure Workbook',size:'2.4 MB'}],quiz:{q:'What defines a bullish market structure?',opts:['Lower lows and lower highs','Higher highs and higher lows','Sideways price action','Random price movement'],ans:1}},
+      ]},
+      {title:'Section 3 — Risk Management', modules:[
+        {id:'f6',title:'Position Sizing & Risk per Trade',duration:'24 min',desc:'The most important lesson in trading — how to correctly size every position so no single loss can damage your account.',videoId:'dQw4w9WgXcQ',resources:[{name:'Position Size Calculator',size:'0.5 MB'},{name:'Risk Management Rules PDF',size:'1.1 MB'}],quiz:{q:'What is a recommended max risk per trade for a prop account?',opts:['10% of account','25% of account','0.5%–2% of account','50% of account'],ans:2}},
+        {id:'f7',title:'Stop Loss & Take Profit Strategy',duration:'26 min',desc:'Where to place stops correctly based on market structure — not arbitrary pip distances — and how to set realistic take profit targets.',videoId:'dQw4w9WgXcQ',resources:[{name:'SL Placement Guide',size:'1.3 MB'}],quiz:{q:'Where should a stop loss ideally be placed?',opts:['A fixed 20 pips away','Behind a key structure level like a swing high/low','Below the entry candle only','At 1% of account regardless of structure'],ans:1}},
+        {id:'f8',title:'Trading Psychology & Discipline',duration:'29 min',desc:'The mental framework that separates profitable traders from the rest — handling losses, avoiding revenge trading, and building consistency.',videoId:'dQw4w9WgXcQ',resources:[{name:'Psychology Journal Template',size:'0.7 MB'}],quiz:{q:'What is revenge trading?',opts:['Profitable scalping strategy','Entering a trade immediately after a loss to recover quickly','Trading during news events','Holding positions overnight'],ans:1}},
+      ]},
+    ]
+  },
+  advanced:{
+    title:'Advanced Strategy + Mentorship',
+    price:'$1,000',
+    productKey:'vip',
+    sections:[
+      {title:'Section 1 — Smart Money Concepts', modules:[
+        {id:'a1',title:'Liquidity & Where Price Really Goes',duration:'38 min',desc:'Understand how institutional players hunt liquidity above highs, below lows, and inside consolidations — and how to trade with them.',videoId:'dQw4w9WgXcQ',resources:[{name:'Liquidity Maps Workbook',size:'2.8 MB'}],quiz:{q:'What is a liquidity grab?',opts:['A broker error','Price sweeping stop losses above/below key levels before reversing','A type of order','A news event'],ans:1}},
+        {id:'a2',title:'Order Blocks — Institutional Entry Zones',duration:'42 min',desc:'How to identify the exact candles where institutions placed their orders and use these as high-probability entry zones.',videoId:'dQw4w9WgXcQ',resources:[{name:'Order Block Identification Guide',size:'3.1 MB'}],quiz:{q:'What is a bullish order block?',opts:['The last bearish candle before a strong bullish move','Any green candle','A support level','The highest candle on the chart'],ans:0}},
+        {id:'a3',title:'Fair Value Gaps & Imbalances',duration:'34 min',desc:'Understanding price inefficiencies left behind by fast institutional moves and how price returns to fill them.',videoId:'dQw4w9WgXcQ',resources:[{name:'FVG Trading Rules',size:'1.9 MB'}],quiz:{q:'When is a Fair Value Gap considered valid?',opts:['When it is very large','When it is formed by 3 candles with a price gap in the middle','When it appears on the 1-minute chart','When it is near a news event'],ans:1}},
+        {id:'a4',title:'BOS & CHoCH — Structure Shifts',duration:'31 min',desc:'Break of Structure vs Change of Character — the most reliable signals for identifying when a trend is changing direction.',videoId:'dQw4w9WgXcQ',resources:[{name:'Structure Shift Flowchart',size:'1.4 MB'}],quiz:{q:'What is the difference between BOS and CHoCH?',opts:['They are the same thing','BOS continues the trend, CHoCH signals a reversal','CHoCH continues the trend, BOS signals a reversal','Neither has any significance'],ans:1}},
+      ]},
+      {title:'Section 2 — Advanced Entry Models', modules:[
+        {id:'a5',title:'ICT Entry Model — Precision Entries',duration:'46 min',desc:'The Inner Circle Trader entry model — combining premium/discount zones, order blocks, and FVGs into one high-confluence trade setup.',videoId:'dQw4w9WgXcQ',resources:[{name:'ICT Entry Model PDF',size:'3.5 MB'},{name:'Entry Checklist',size:'0.6 MB'}],quiz:{q:'What is the ideal location for a long entry in ICT methodology?',opts:['At a premium price with a bearish FVG','At a discount price with a bullish FVG and order block confluence','At the day high','Anywhere with high volume'],ans:1}},
+        {id:'a6',title:'Multi-Timeframe Analysis',duration:'39 min',desc:'The top-down analysis framework — aligning higher timeframe bias with lower timeframe precision entries to stack probability in your favour.',videoId:'dQw4w9WgXcQ',resources:[{name:'MTF Framework Guide',size:'2.2 MB'}],quiz:{q:'What is the correct order of MTF analysis?',opts:['1m → 5m → 1h → Daily','Daily → 4H → 1H → Entry TF','All timeframes simultaneously','Only trade the 5-minute chart'],ans:1}},
+      ]},
+      {title:'Section 3 — Live Application', modules:[
+        {id:'a7',title:'Building a Trading Plan',duration:'33 min',desc:'How to create a complete, written trading plan that defines your sessions, instruments, risk rules, and entry criteria — the foundation of consistency.',videoId:'dQw4w9WgXcQ',resources:[{name:'Trading Plan Template',size:'1.7 MB'}],quiz:{q:'Why is a written trading plan important?',opts:['It is not important','It gives you rules to follow objectively and reduces emotional decisions','It guarantees profits','It is required by prop firms'],ans:1}},
+        {id:'a8',title:'Prop Firm Challenge Strategy',duration:'44 min',desc:'A complete strategy specifically designed to pass prop firm evaluations — how to manage daily drawdown, build to the profit target, and trade with discipline.',videoId:'dQw4w9WgXcQ',resources:[{name:'Challenge Strategy PDF',size:'2.6 MB'},{name:'Daily Trade Log Template',size:'0.8 MB'}],quiz:{q:'What is the safest approach during a prop firm challenge?',opts:['Trade very aggressively to hit target fast','Trade small consistent gains with strict drawdown management','Only trade news events','Take maximum position sizes every day'],ans:1}},
+      ]},
+    ]
+  },
+  fullsystem:{
+    title:'Complete Trading System',
+    price:'$1,500',
+    productKey:'full',
+    sections:[
+      {title:'Section 1 — Order Flow & Footprint', modules:[
+        {id:'fs1',title:'Introduction to Order Flow Trading',duration:'41 min',desc:'Understanding the difference between price-based and order-flow-based analysis — what the tape tells you that charts alone cannot.',videoId:'dQw4w9WgXcQ',resources:[{name:'Order Flow Fundamentals',size:'3.2 MB'}],quiz:{q:'What does order flow analysis reveal that price charts alone do not?',opts:['Future price direction with certainty','The actual volume at each price level and the aggression of buyers vs sellers','Only the closing price','News events'],ans:1}},
+        {id:'fs2',title:'Footprint Charts — Reading the Tape',duration:'52 min',desc:'Deep dive into footprint charts — reading delta, imbalances, absorption, and exhaustion to identify institutional activity at specific price levels.',videoId:'dQw4w9WgXcQ',resources:[{name:'Footprint Chart Setup Guide',size:'4.1 MB'},{name:'Delta Reading Cheatsheet',size:'1.2 MB'}],quiz:{q:'What does negative delta on a candle indicate?',opts:['More buyers than sellers','More sellers than buyers — sell aggression dominated','Equal buying and selling','A news event'],ans:1}},
+        {id:'fs3',title:'Bookmap — Visualising the Order Book',duration:'47 min',desc:'How to use Bookmap to see the resting limit orders, icebergs, and spoofing that give away institutional intent before price moves.',videoId:'dQw4w9WgXcQ',resources:[{name:'Bookmap Setup Guide',size:'2.9 MB'}],quiz:{q:'What is an iceberg order?',opts:['A very large visible order','A large order displayed in small portions to hide institutional size','An order placed during news','A stop loss order'],ans:1}},
+      ]},
+      {title:'Section 2 — Advanced ICT Concepts', modules:[
+        {id:'fs4',title:'ICT Concepts — Power of 3',duration:'55 min',desc:'Accumulation, Manipulation, and Distribution — the three phases of every trading day and how to align your entries with smart money.',videoId:'dQw4w9WgXcQ',resources:[{name:'Power of 3 Framework',size:'3.8 MB'}],quiz:{q:'What are the three phases of ICT Power of 3?',opts:['Open, High, Low','Accumulation, Manipulation, Distribution','Entry, Target, Stop','Morning, Afternoon, Close'],ans:1}},
+        {id:'fs5',title:'IPDA & Time-Based Concepts',duration:'49 min',desc:'The Interbank Price Delivery Algorithm — how price is engineered to take liquidity at specific times of day and how to predict these moves.',videoId:'dQw4w9WgXcQ',resources:[{name:'IPDA Trading Manual',size:'4.5 MB'}],quiz:{q:'What are the most significant killzones in the ICT framework?',opts:['Random times','London Open, New York Open, and New York Close','Only 9:30 AM','Any time of day equally'],ans:1}},
+      ]},
+      {title:'Section 3 — Putting It All Together', modules:[
+        {id:'fs6',title:'The Full System — Complete Trade Framework',duration:'63 min',desc:'Combining all tools — SMC, ICT, order flow, footprint, and Bookmap — into a unified trade selection and execution process.',videoId:'dQw4w9WgXcQ',resources:[{name:'Full System Framework PDF',size:'5.1 MB'},{name:'Weekly Preparation Checklist',size:'1.1 MB'}],quiz:{q:'What is the most important factor when combining multiple tools?',opts:['Using all tools on every trade','Waiting for confluence across multiple tools before entering','Only using one tool','Speed of execution'],ans:1}},
+      ]},
+    ]
+  }
+};
+
+// ── INIT ──
+window.addEventListener('load', () => {
+  currentUser = DB.getSession();
+  if (!currentUser) { window.location.href='auth.html'; return; }
+  const init = currentUser.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  document.getElementById('top-av').textContent = init;
+  document.getElementById('top-name').textContent = currentUser.name.split(' ')[0];
+  const params = new URLSearchParams(window.location.search);
+  const courseParam = params.get('course');
+  if (courseParam && COURSES[courseParam]) currentCourseId = courseParam;
+  document.getElementById('course-selector').value = currentCourseId;
+  loadCourse(currentCourseId);
+});
+
+function hasAccess(courseId) {
+  const course = COURSES[courseId];
+  const payments = DB.getPayments().filter(p =>
+    p.email === currentUser.email && p.status === 'confirmed'
+  );
+  return payments.some(p =>
+    p.product.toLowerCase().includes(course.productKey) ||
+    p.product.toLowerCase().includes('full system') ||
+    (course.productKey === 'starter' && (
+      p.product.toLowerCase().includes('vip') ||
+      p.product.toLowerCase().includes('full')
+    ))
+  );
+}
+
+function loadCourse(courseId) {
+  currentCourseId = courseId;
+  const course = COURSES[courseId];
+  document.getElementById('bc-course').textContent = course.title;
+  document.getElementById('course-selector').value = courseId;
+  renderSidebar();
+  const progress = getCourseProgress();
+  updateProgressBar(progress);
+  // Show locked if no access
+  const locked = !hasAccess(courseId);
+  document.getElementById('locked-overlay').style.display = locked ? 'block' : 'none';
+  document.getElementById('lesson-body').style.display = locked ? 'none' : 'block';
+  document.getElementById('video-section').style.display = locked ? 'none' : 'block';
+  if (!locked && getAllModules().length > 0) {
+    loadModule(0);
+  }
+}
+
+function getAllModules() {
+  return COURSES[currentCourseId].sections.flatMap(s => s.modules);
+}
+
+function getCourseProgress() {
+  const prog = DB.getProgress();
+  const key = currentUser.email + '_' + currentCourseId;
+  return prog[key] || [];
+}
+
+function isModuleDone(moduleId) {
+  return getCourseProgress().includes(moduleId);
+}
+
+function updateProgressBar(completedIds) {
+  const total = getAllModules().length;
+  const done = typeof completedIds === 'number' ? completedIds : completedIds.length;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+  if (pct === 100) document.getElementById('cert-banner').classList.add('show');
+}
+
+function renderSidebar() {
+  const course = COURSES[currentCourseId];
+  const list = document.getElementById('modules-list');
+  let allIdx = 0;
+  list.innerHTML = course.sections.map(section => `
+    <div class="module-section">
+      <div class="module-section-title">${section.title}</div>
+      ${section.modules.map(mod => {
+        const idx = allIdx++;
+        const done = isModuleDone(mod.id);
+        const act = idx === currentModuleIdx;
+        const locked = !hasAccess(currentCourseId);
+        const cls = locked ? 'locked' : done ? 'done' : act ? 'act' : '';
+        const iconCls = locked ? 'mi-locked' : done ? 'mi-done' : act ? 'mi-active' : 'mi-todo';
+        const iconTxt = locked ? '🔒' : done ? '✓' : act ? '▶' : idx+1;
+        return `<div class="module-item ${cls}" onclick="${locked ? '' : `loadModule(${idx})`}" data-idx="${idx}">
+          <div class="mi-icon ${iconCls}">${iconTxt}</div>
+          <div class="mi-info">
+            <div class="mi-title">${mod.title}</div>
+            <div class="mi-meta">${done ? '✅ Completed' : act ? '▶ In progress' : 'Not started'}</div>
+          </div>
+          <div class="mi-duration">${mod.duration}</div>
+        </div>`;
+      }).join('')}
+    </div>`).join('');
+}
+
+function loadModule(idx) {
+  const mods = getAllModules();
+  if (idx < 0 || idx >= mods.length) return;
+  currentModuleIdx = idx;
+  currentModule = mods[idx];
+  document.getElementById('lesson-title').textContent = currentModule.title;
+  document.getElementById('lesson-tag').textContent = COURSES[currentCourseId].title;
+  document.getElementById('lesson-duration').textContent = '⏱ ' + currentModule.duration;
+  document.getElementById('lesson-desc').textContent = currentModule.desc;
+  // Video
+  document.getElementById('video-placeholder').style.display = 'none';
+  const embed = document.getElementById('video-embed');
+  embed.style.display = 'block';
+  embed.innerHTML = `<iframe src="https://www.youtube.com/embed/${currentModule.videoId}?rel=0&modestbranding=1" allowfullscreen style="width:100%;height:100%;border:none"></iframe>`;
+  // Topics
+  document.getElementById('lesson-topics').innerHTML = '';
+  // Resources
+  renderResources();
+  // Quiz
+  renderQuiz();
+  // Notes
+  const notes = DB.getNotes();
+  const noteKey = currentUser.email + '_' + currentModule.id;
+  document.getElementById('notes-area').value = notes[noteKey] || '';
+  document.getElementById('note-saved').textContent = '';
+  // Complete button
+  const done = isModuleDone(currentModule.id);
+  const btn = document.getElementById('complete-btn');
+  btn.textContent = done ? '✓ Completed' : '✓ Mark as Complete';
+  btn.disabled = done;
+  document.getElementById('complete-note').textContent = done ? 'Module complete!' : 'Watch the video then mark this lesson done.';
+  // Sidebar highlight
+  renderSidebar();
+  switchLTab('overview', document.querySelector('.ltab'));
+}
+
+function renderResources() {
+  const list = document.getElementById('resource-list');
+  if (!currentModule?.resources?.length) {
+    list.innerHTML = '<p style="color:var(--muted);font-size:.85rem">No downloadable resources for this lesson.</p>';
+    return;
+  }
+  list.innerHTML = currentModule.resources.map(r => `
+    <div class="resource-item">
+      <div class="ri-left">
+        <div class="ri-icon">📄</div>
+        <div><div class="ri-name">${r.name}</div><div class="ri-size">${r.size}</div></div>
+      </div>
+      <button class="ri-dl" onclick="showToast('📥 ${r.name} downloading...')">Download</button>
+    </div>`).join('');
+}
+
+function renderQuiz() {
+  const qa = document.getElementById('quiz-area');
+  if (!currentModule?.quiz) { qa.innerHTML = '<p style="color:var(--muted);font-size:.85rem">No quiz for this lesson.</p>'; return; }
+  const q = currentModule.quiz;
+  qa.innerHTML = `
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-options" id="quiz-opts">
+      ${q.opts.map((o,i) => `
+        <div class="quiz-opt" onclick="answerQuiz(${i},${q.ans})" id="qopt-${i}">
+          <input type="radio" name="quiz" value="${i}">${o}
+        </div>`).join('')}
+    </div>
+    <div id="quiz-result" style="font-size:.85rem;margin-top:.5rem"></div>`;
+}
+
+function answerQuiz(idx, correct) {
+  document.querySelectorAll('.quiz-opt').forEach(o => o.onclick = null);
+  document.getElementById('qopt-'+idx).classList.add(idx===correct ? 'correct':'wrong');
+  if (idx !== correct) document.getElementById('qopt-'+correct).classList.add('correct');
+  document.getElementById('quiz-result').innerHTML = idx===correct
+    ? '<span style="color:var(--green)">✓ Correct! Well done.</span>'
+    : `<span style="color:var(--red)">✗ Not quite — the correct answer is highlighted.</span>`;
+}
+
+function markComplete() {
+  if (!currentModule) return;
+  const prog = DB.getProgress();
+  const key = currentUser.email + '_' + currentCourseId;
+  if (!prog[key]) prog[key] = [];
+  if (!prog[key].includes(currentModule.id)) prog[key].push(currentModule.id);
+  DB.saveProgress(prog);
+  updateProgressBar(prog[key]);
+  document.getElementById('complete-btn').textContent = '✓ Completed';
+  document.getElementById('complete-btn').disabled = true;
+  document.getElementById('complete-note').textContent = 'Module complete!';
+  showToast('✅ Module marked complete!');
+  renderSidebar();
+  setTimeout(() => {
+    const mods = getAllModules();
+    if (currentModuleIdx < mods.length - 1) loadModule(currentModuleIdx + 1);
+  }, 1000);
+}
+
+function prevLesson() { if (currentModuleIdx > 0) loadModule(currentModuleIdx - 1); }
+function nextLesson() { const m=getAllModules(); if (currentModuleIdx < m.length-1) loadModule(currentModuleIdx+1); }
+
+function switchLTab(tab, btn) {
+  document.querySelectorAll('.ltab').forEach(b=>b.classList.remove('act'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('act'));
+  if (btn) btn.classList.add('act'); else document.querySelectorAll('.ltab')[0].classList.add('act');
+  document.getElementById('lt-'+tab).classList.add('act');
+}
+
+let noteTimer;
+function saveNote() {
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => {
+    const notes = DB.getNotes();
+    const key = currentUser.email + '_' + currentModule.id;
+    notes[key] = document.getElementById('notes-area').value;
+    DB.saveNotes(notes);
+    document.getElementById('note-saved').textContent = 'Auto-saved ✓';
+    setTimeout(()=>document.getElementById('note-saved').textContent='',2000);
+  }, 800);
+}
+
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+</script>
+</body>
+</html>
